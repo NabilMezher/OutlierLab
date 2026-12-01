@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "OutlierLab"
+abstract: "Offline desktop tool for comparing time-series anomaly and changepoint detectors side by side."
+type: software
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/NabilMezher/OutlierLab"
+keywords:
+  - anomaly detection
+  - changepoint detection
+  - time series
+authors:
+  - family-names: "Mezher"
+    given-names: "Nabil"
+  - family-names: "Sayyour"
+    given-names: "Sira"
+  - family-names: "Levonian"
+    given-names: "Georges"
