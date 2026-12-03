@@ -4,15 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "outlierlab"
-version = "0.1.0"
+version = "1.0.0"
 description = "Desktop app to compare time-series anomaly and change-point detectors"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [
+  { name = "Nabil Mezher" },
+  { name = "Sira Sayyour" },
+  { name = "Georges Levonian" },
+]
+keywords = ["anomaly detection", "changepoint detection", "time series", "gui", "pyod", "ruptures"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = ["numpy", "pandas>=2.0", "matplotlib", "customtkinter", "scikit-learn", "pyod", "ruptures"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/NabilMezher/OutlierLab"
+Documentation = "https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md"
+Changelog = "https://github.com/NabilMezher/OutlierLab/blob/main/CHANGELOG.md"
 
 [project.scripts]
 outlierlab = "outlierlab.__main__:main"

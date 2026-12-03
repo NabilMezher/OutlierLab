@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-01
+
+First public release.
+
 
 - Add the Export tab with file options, a destination picker, copyable session
   previews and background writing of portable session bundles.

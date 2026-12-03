@@ -5,7 +5,7 @@ Offline desktop tool for comparing time-series anomaly and changepoint detectors
 
 Load a CSV, mark the events you know about, run up to ten detectors on the same signal, and see which detector found which event, how fast, and with how many false alarms. Every run uses one random seed and can be exported with a script that reproduces the scores.
 
-![The Compare tab](docs/images/compare.png)
+![The Compare tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/compare.png)
 
 ## Features
 
@@ -49,17 +49,17 @@ pip install -e . --no-deps
 4. **Detectors:** add a few detectors from **+ Add detector**, then **Run:** click **Run all detectors**.
 5. **Compare** shows each detector's alarms under the signal (green = matched, red = false alarm). **Scores** ranks them, and **Export** saves the whole session.
 
-The full walkthrough of all seven tabs is in the [user guide](docs/user-guide.md).
+The full walkthrough of all seven tabs is in the [user guide](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md).
 
 Click a screenshot to open that tab's section of the user guide.
 
-| [1. Data](docs/user-guide.md#1-data) | [2. Events](docs/user-guide.md#2-events) | [3. Detectors](docs/user-guide.md#3-detectors) | [4. Run](docs/user-guide.md#4-run) |
+| [1. Data](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#1-data) | [2. Events](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#2-events) | [3. Detectors](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#3-detectors) | [4. Run](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#4-run) |
 |---|---|---|---|
-| [![Data tab](docs/images/data.png)](docs/user-guide.md#1-data) | [![Events tab](docs/images/events.png)](docs/user-guide.md#2-events) | [![Detectors tab](docs/images/detectors.png)](docs/user-guide.md#3-detectors) | [![Run tab](docs/images/run.png)](docs/user-guide.md#4-run) |
+| [![Data tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/data.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#1-data) | [![Events tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/events.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#2-events) | [![Detectors tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/detectors.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#3-detectors) | [![Run tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/run.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#4-run) |
 
-| [5. Compare](docs/user-guide.md#5-compare) | [6. Scores](docs/user-guide.md#6-scores) | [7. Export](docs/user-guide.md#7-export) |
+| [5. Compare](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#5-compare) | [6. Scores](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#6-scores) | [7. Export](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#7-export) |
 |---|---|---|
-| [![Compare tab](docs/images/compare.png)](docs/user-guide.md#5-compare) | [![Scores tab](docs/images/scores.png)](docs/user-guide.md#6-scores) | [![Export tab](docs/images/export.png)](docs/user-guide.md#7-export) |
+| [![Compare tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/compare.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#5-compare) | [![Scores tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/scores.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#6-scores) | [![Export tab](https://raw.githubusercontent.com/NabilMezher/OutlierLab/main/docs/images/export.png)](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md#7-export) |
 
 ## Use it without the GUI
 
@@ -69,7 +69,7 @@ The core works from plain Python, so you can script it or run it on a server:
 python examples/run_headless_demo.py
 ```
 
-See [examples/README.md](examples/README.md) for the example datasets: a synthetic pump sensor and the real NYC taxi series from the Numenta Anomaly Benchmark.
+See [examples/README.md](https://github.com/NabilMezher/OutlierLab/blob/main/examples/README.md) for the example datasets: a synthetic pump sensor and the real NYC taxi series from the Numenta Anomaly Benchmark.
 
 ## Run the tests
 
@@ -82,14 +82,14 @@ CI runs the tests on Ubuntu and Windows with Python 3.10, 3.11 and 3.12, with bo
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): every tab, step by step
-- [Metrics](docs/metrics.md): how alarms are matched and scored
-- [Compare](docs/compare.md), [Scores](docs/scores.md), [Export](docs/export.md), [Plotting](docs/plotting.md)
-- [CHANGELOG](CHANGELOG.md)
+- [User guide](https://github.com/NabilMezher/OutlierLab/blob/main/docs/user-guide.md): every tab, step by step
+- [Metrics](https://github.com/NabilMezher/OutlierLab/blob/main/docs/metrics.md): how alarms are matched and scored
+- [Compare](https://github.com/NabilMezher/OutlierLab/blob/main/docs/compare.md), [Scores](https://github.com/NabilMezher/OutlierLab/blob/main/docs/scores.md), [Export](https://github.com/NabilMezher/OutlierLab/blob/main/docs/export.md), [Plotting](https://github.com/NabilMezher/OutlierLab/blob/main/docs/plotting.md)
+- [CHANGELOG](https://github.com/NabilMezher/OutlierLab/blob/main/CHANGELOG.md)
 
 ## How to cite
 
-If you use OutlierLab in your work, please cite it. GitHub shows a **Cite this repository** button built from [CITATION.cff](CITATION.cff).
+If you use OutlierLab in your work, please cite it. GitHub shows a **Cite this repository** button built from [CITATION.cff](https://github.com/NabilMezher/OutlierLab/blob/main/CITATION.cff).
 
 DOI: added after the v1.0.0 release.
 
@@ -101,4 +101,4 @@ DOI: added after the v1.0.0 release.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/NabilMezher/OutlierLab/blob/main/LICENSE).
