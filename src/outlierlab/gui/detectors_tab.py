@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
+import queue
+import threading
 from typing import Any
 
 import customtkinter as ctk
+import pandas as pd
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
-from outlierlab.core.detectors.base import DetectorSpec
+from outlierlab.core.detectors.base import DetectorSpec, RunResult
 from outlierlab.core.registry import (
     DETECTOR_REGISTRY,
     default_params,
@@ -18,6 +22,30 @@ from outlierlab.core.runner import create_detector
 from outlierlab.gui.progress import ProgressOverlay  # noqa: F401 (shared style)
 
 DEFAULT_KEYS = ("pelt", "binseg", "window", "iforest", "lof")
+PREVIEW_MAX_SAMPLES = 1000
+
+
+@dataclass
+class _PreviewRequest:
+    revision: int
+    spec: DetectorSpec
+    series: pd.Series
+    seed: int
+
+
+def _preview_worker(requests: queue.Queue, responses: queue.Queue) -> None:
+    """Fit bounded snapshots without touching Tk or shared application state."""
+    while True:
+        request = requests.get()
+        if request is None:
+            return
+        try:
+            result = create_detector(request.spec.key).fit_detect(
+                request.series, seed=request.seed, **request.spec.params
+            )
+            responses.put((request, result, ""))
+        except Exception as exc:
+            responses.put((request, None, str(exc)))
 
 
 class DetectorsTab(ctk.CTkFrame):
@@ -29,6 +57,16 @@ class DetectorsTab(ctk.CTkFrame):
         self.selected_idx: int = 0
         self._preview_after_id: str | None = None
         self._preview_canvas: FigureCanvasTkAgg | None = None
+        self._preview_revision = 0
+        self._preview_closed = False
+        self._preview_requests: queue.Queue = queue.Queue(maxsize=1)
+        self._preview_responses: queue.Queue = queue.Queue()
+        self._preview_poll_id: str | None = None
+        threading.Thread(
+            target=_preview_worker,
+            args=(self._preview_requests, self._preview_responses), daemon=True,
+        ).start()
+        self._preview_poll_id = self.after(50, self._poll_preview)
 
         if not self.app.app_state.detectors:
             self.app.app_state.detectors = [make_default_spec(k) for k in DEFAULT_KEYS]
@@ -158,6 +196,8 @@ class DetectorsTab(ctk.CTkFrame):
                 btn.pack(side="left", fill="x", expand=True, padx=(0, 4), pady=2)
 
     def _build_detail_panel(self) -> None:
+        self._invalidate_preview()
+        self._dispose_preview()
         for child in self.output.winfo_children():
             child.destroy()
         self._preview_canvas = None
@@ -314,12 +354,25 @@ class DetectorsTab(ctk.CTkFrame):
         self.refresh()
 
     def _schedule_preview(self, spec: DetectorSpec) -> None:
+        self._invalidate_preview()
+        self._preview_after_id = self.after(150, lambda: self._draw_preview(spec))
+
+    def _invalidate_preview(self) -> None:
+        self._preview_revision += 1
         if self._preview_after_id is not None:
             self.after_cancel(self._preview_after_id)
-        self._preview_after_id = self.after(60, lambda: self._draw_preview(spec))
+            self._preview_after_id = None
+
+    def _dispose_preview(self) -> None:
+        if self._preview_canvas is not None:
+            self._preview_canvas.get_tk_widget().destroy()
+            self._preview_canvas.figure.clear()
+            self._preview_canvas = None
 
     def _draw_preview(self, spec: DetectorSpec) -> None:
         self._preview_after_id = None
+        self._preview_revision += 1
+        self._dispose_preview()
         for child in self.preview_host.winfo_children():
             child.destroy()
 
@@ -332,8 +385,51 @@ class DetectorsTab(ctk.CTkFrame):
             ).pack(pady=40)
             return
 
-        series = state.series
-        res = create_detector(spec.key).fit_detect(series, seed=state.seed, **spec.params)
+        # Keep original sample spacing and window semantics. Never fit a full
+        # large signal implicitly: RBF previews otherwise allocate O(n²) memory.
+        series = state.series.iloc[:PREVIEW_MAX_SAMPLES].copy(deep=True)
+        request = _PreviewRequest(
+            self._preview_revision,
+            DetectorSpec(spec.key, spec.name, dict(spec.params), spec.enabled),
+            series, state.seed,
+        )
+        if self._preview_requests.full():
+            try:
+                self._preview_requests.get_nowait()
+            except queue.Empty:
+                pass
+        self._preview_requests.put_nowait(request)
+        self._preview_message = ctk.CTkLabel(
+            self.preview_host,
+            text=(f"Preparing preview: first {len(series):,} of {len(state.series):,} samples.\n"
+                  "Full analysis on the Run tab uses all samples."),
+            text_color=("#666666", "#a3a3a3"),
+        )
+        self._preview_message.pack(pady=12)
+
+    def _poll_preview(self) -> None:
+        self._preview_poll_id = None
+        if self._preview_closed:
+            return
+        while True:
+            try:
+                request, result, error = self._preview_responses.get_nowait()
+            except queue.Empty:
+                break
+            if request.revision != self._preview_revision:
+                continue
+            if error:
+                self._preview_message.configure(text=f"Preview unavailable: {error}")
+            else:
+                self._preview_message.configure(
+                    text=(f"Preview: first {len(request.series):,} samples. "
+                          "Full analysis on the Run tab uses all samples.")
+                )
+                self._render_preview(request.spec, request.series, result)
+        self._preview_poll_id = self.after(50, self._poll_preview)
+
+    def _render_preview(self, spec: DetectorSpec, series: pd.Series, res: RunResult) -> None:
+        """Only the main thread creates and draws the embedded canvas."""
 
         fig = Figure(figsize=(7.2, 2.8), dpi=100)
         if res.family == "change" or res.scores is None:
@@ -341,7 +437,7 @@ class DetectorsTab(ctk.CTkFrame):
             ax.plot(series.to_numpy(dtype=float), color="#9aa3ad", linewidth=1.1)
             for start, _ in res.alarms:
                 ax.axvline(start, color="#1f77b4", linestyle="--", linewidth=1.5)
-            ax.set_ylabel(state.value_col)
+            ax.set_ylabel(str(series.name))
             ax.set_title(f"{spec.name} preview ({len(res.alarms)} change points)", fontsize=10)
         else:
             ax1, ax2 = fig.subplots(2, 1, sharex=True, gridspec_kw={"height_ratios": [1.3, 1.0]})
@@ -350,7 +446,7 @@ class DetectorsTab(ctk.CTkFrame):
             pts = [i for s, e in res.alarms for i in range(s, e + 1)]
             if pts:
                 ax1.scatter(pts, vals[pts], color="#1f77b4", s=16, zorder=3)
-            ax1.set_ylabel(state.value_col)
+            ax1.set_ylabel(str(series.name))
             ax2.plot(res.scores, color="#1f77b4", linewidth=1.0)
             if res.threshold is not None:
                 ax2.axhline(res.threshold, color="#c62828", linestyle="--", linewidth=1.1)
@@ -362,3 +458,18 @@ class DetectorsTab(ctk.CTkFrame):
         canvas.draw()
         canvas.get_tk_widget().pack(fill="both", expand=True)
         self._preview_canvas = canvas
+
+    def destroy(self) -> None:
+        self._preview_closed = True
+        self._invalidate_preview()
+        if self._preview_poll_id is not None:
+            self.after_cancel(self._preview_poll_id)
+            self._preview_poll_id = None
+        while True:
+            try:
+                self._preview_requests.get_nowait()
+            except queue.Empty:
+                break
+        self._preview_requests.put_nowait(None)
+        self._dispose_preview()
+        super().destroy()

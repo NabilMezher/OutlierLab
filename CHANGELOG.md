@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Keep detector previews responsive when loading large CSVs: fit at most the
+  first 1,000 samples in a background worker, label the preview scope, display
+  fitting errors, and discard outdated results after data or settings changes.
+  Full analysis continues to use the complete signal.
+
 ## 1.0.0 - 2026-12-01
 
 First public release.
