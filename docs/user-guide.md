@@ -58,7 +58,11 @@ Choose which detectors to compare and set their parameters.
    | Anomaly | Isolation Forest, Local Outlier Factor, k-Nearest Neighbours, ECOD, One-class SVM (PyOD) |
 
 2. Tick the detectors you want to run. Click one to edit its settings. Each slider explains what it does, for example "Higher penalty produces fewer change points".
-3. The **Preview with these settings** plot under the sliders shows the detector's result live, so you can tune it before the full run.
+3. The **Preview with these settings** plot runs in the background on the first
+   1,000 samples (or the whole signal when shorter), so loading data and tuning
+   settings do not block the interface. Its label states the preview scope.
+   Samples retain their original spacing; the preview may omit events later in
+   the file. The **Run** tab analyzes every sample with the chosen settings.
 4. **Reset to defaults** restores its settings, and **Remove selected** takes it off the list.
 
 You can add the same detector twice with different settings to compare them.
