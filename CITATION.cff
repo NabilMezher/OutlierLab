@@ -4,7 +4,7 @@ title: "OutlierLab"
 abstract: "Offline desktop tool for comparing time-series anomaly and changepoint detectors side by side."
 type: software
 version: 1.0.0
-date-released: 2026-12-01
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/NabilMezher/OutlierLab"
 keywords:
@@ -15,6 +15,6 @@ authors:
   - family-names: "Mezher"
     given-names: "Nabil"
   - family-names: "Sayyour"
-    given-names: "Sira"
+    given-names: "Mohammad Yosser"
   - family-names: "Levonian"
     given-names: "Georges"
