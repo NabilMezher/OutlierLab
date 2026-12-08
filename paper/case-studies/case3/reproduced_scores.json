@@ -1,0 +1,95 @@
+{
+  "scores": {
+    "pelt": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 1175,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "binseg": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "bottomup": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "window": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "kernel": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 1162,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "iforest": {
+      "found_events": 2,
+      "missed_events": 2,
+      "false_alarms": 3,
+      "precision": 0.4,
+      "recall": 0.5,
+      "f1": 0.4444444444444445,
+      "mean_delay": 192.0
+    },
+    "lof": {
+      "found_events": 3,
+      "missed_events": 1,
+      "false_alarms": 70,
+      "precision": 0.0410958904109589,
+      "recall": 0.75,
+      "f1": 0.07792207792207792,
+      "mean_delay": 191.0
+    },
+    "knn": {
+      "found_events": 4,
+      "missed_events": 0,
+      "false_alarms": 26,
+      "precision": 0.13333333333333333,
+      "recall": 1.0,
+      "f1": 0.23529411764705882,
+      "mean_delay": 192.25
+    },
+    "ecod": {
+      "found_events": 2,
+      "missed_events": 2,
+      "false_alarms": 5,
+      "precision": 0.2857142857142857,
+      "recall": 0.5,
+      "f1": 0.36363636363636365,
+      "mean_delay": 243.5
+    },
+    "ocsvm": {
+      "found_events": 2,
+      "missed_events": 2,
+      "false_alarms": 1,
+      "precision": 0.6666666666666666,
+      "recall": 0.5,
+      "f1": 0.5714285714285715,
+      "mean_delay": 209.0
+    }
+  },
+  "skipped": {}
+}

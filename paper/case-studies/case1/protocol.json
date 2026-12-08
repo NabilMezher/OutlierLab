@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "code_commit": "c9c86137b6020681ab605d8e63fd79d0eab35265",
+  "outlierlab": "1.0.0",
+  "installation": "non-editable wheel built from pinned GitHub source; PyPI endpoint returned Not Found",
+  "hardware": "Apple M2, Mac14,2, 8 GiB RAM",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.11.8",
+  "seed": 42,
+  "tolerance_samples": 6,
+  "guard": "60-second wall-clock limit for each detector subprocess (includes import overhead); reported completed runtime is internal wrapper timing",
+  "runtime_definition": "ruptures fit/predict; PyOD model.fit only; excludes GUI, export and PyOD window preprocessing",
+  "nab_commit": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "case3_overrides": {
+    "pelt": {
+      "model": "l2"
+    },
+    "kernel": {
+      "kernel": "linear"
+    }
+  },
+  "override_reason": "Full 22695-point RBF costs use quadratic pairwise-distance and Gram arrays. On this 8 GiB machine, linear costs avoid this allocation while preserving every original row. These are exploratory runs, not default-RBF benchmark results."
+}

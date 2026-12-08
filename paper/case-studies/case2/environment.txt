@@ -1,0 +1,13 @@
+Python: 3.13.0
+Executable: C:\Users\User\Documents\OutlierLab\.venv\Scripts\python.exe
+Platform: Windows-10-10.0.19042-SP0
+
+Packages:
+outlierlab==0.1.0
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+customtkinter==6.0.0
+scikit-learn==1.9.1
+pyod==3.6.9
+ruptures==1.1.10

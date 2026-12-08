@@ -1,0 +1,292 @@
+{
+  "pelt": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 7,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 7,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 7,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222,
+      "mean_delay": 0.0
+    }
+  },
+  "binseg": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    }
+  },
+  "bottomup": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    }
+  },
+  "window": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    }
+  },
+  "kernel": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 6,
+      "precision": 0.14285714285714285,
+      "recall": 1.0,
+      "f1": 0.25,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 6,
+      "precision": 0.14285714285714285,
+      "recall": 1.0,
+      "f1": 0.25,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 0,
+      "false_alarms": 6,
+      "precision": 0.14285714285714285,
+      "recall": 1.0,
+      "f1": 0.25,
+      "mean_delay": 0.0
+    }
+  },
+  "iforest": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 1,
+      "precision": 0.5,
+      "recall": 0.3333333333333333,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 1,
+      "precision": 0.5,
+      "recall": 0.3333333333333333,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 1,
+      "precision": 0.5,
+      "recall": 0.3333333333333333,
+      "f1": 0.4,
+      "mean_delay": 0.0
+    }
+  },
+  "lof": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 2,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "f1": 0.3333333333333333,
+      "mean_delay": 0.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 2,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "f1": 0.3333333333333333,
+      "mean_delay": 0.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 2,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "f1": 0.3333333333333333,
+      "mean_delay": 0.0
+    }
+  },
+  "knn": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    }
+  },
+  "ecod": {
+    "0": {
+      "found_events": 0,
+      "missed_events": 3,
+      "false_alarms": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "6": {
+      "found_events": 0,
+      "missed_events": 3,
+      "false_alarms": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "12": {
+      "found_events": 0,
+      "missed_events": 3,
+      "false_alarms": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    }
+  },
+  "ocsvm": {
+    "0": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    },
+    "6": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    },
+    "12": {
+      "found_events": 1,
+      "missed_events": 2,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "mean_delay": 1.0
+    }
+  }
+}
