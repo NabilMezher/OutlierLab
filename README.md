@@ -1,5 +1,5 @@
 # OutlierLab
-![CI](https://github.com/NabilMezher/OutlierLab/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/NabilMezher/OutlierLab/actions/workflows/ci.yml/badge.svg) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24974271.svg)](https://doi.org/10.5281/zenodo.24974271) [![PyPI](https://img.shields.io/pypi/v/outlierlab.svg)](https://pypi.org/project/outlierlab/)
 
 Offline desktop tool for comparing time-series anomaly and changepoint detectors side by side.
 
@@ -91,12 +91,12 @@ CI runs the tests on Ubuntu and Windows with Python 3.10, 3.11 and 3.12, with bo
 
 If you use OutlierLab in your work, please cite it. GitHub shows a **Cite this repository** button built from [CITATION.cff](https://github.com/NabilMezher/OutlierLab/blob/main/CITATION.cff).
 
-DOI: added after the v1.0.0 release.
+DOI: [10.5281/zenodo.24974271](https://doi.org/10.5281/zenodo.24974271)
 
 ## Team
 
 - Nabil Mezher (@nabilmezher): data loading, events, app shell, packaging and CI
-- Sira Sayyour (@sirasayyour2006): detectors, runner, settings and examples
+- Mohammad Yosser Sayyour (@sirasayyour2006): detectors, runner, settings and examples
 - Georges Levonian (@GeorgesxD21): metrics, plots, Compare, Scores and Export
 
 ## License
