@@ -1,0 +1,15 @@
+{
+  "reproduce_run.py": "2234b54c16ca4b1e787b663df9b6fd12ca5c59e90d5047797624bd51004f337d",
+  "reproduced_scores.json": "625248a495b9c5b374251e86cbe263d2028432d7a49a60eb892b337c352ff89c",
+  "report.json": "cd661cae282ce687464c046dd3d3b07cfcf7d3ea7152033b5ebed9c128e35cd3",
+  "reproduction-output.txt": "2da8a23cd54864eee0b0a5cd02d31385cd9575c8f6be21616df0bbe7ae90b283",
+  "comparison.png": "604c83b474ca73bee2a197dfcd0c476962731f2c016755748c34e813b9046aa6",
+  "pip_freeze.txt": "5dbe4385a200b46ea7bd111fecbcba0974302ecd6d5b57cef23f1b076c7f24c2",
+  "results-table.csv": "2c11cab856d4d1092ce93597ce5949208b53efc02a38bb85e367dd2b1c68201d",
+  "pump_sensor_demo.csv": "6410af5855fa7c2256a49d08db8ef83bd440c2c07b20da24cd01e8fae1ca051f",
+  "OutlierLab-LICENSE.txt": "4b6ea370fba440ed39af7aa4925e2a4366fafb95ca0c9bdaf93eecb6f634d462",
+  "protocol.json": "544479a7327124425358ffa923656fe23b51a91a081d4ac91a745e59f169d470",
+  "environment.txt": "fe06c29ef13a9ecd6ee2c4b1404733ade2d90718f20c92016eebb32ee0f48781",
+  "tolerance_sensitivity.json": "d003d3762aad73249404791323c5c3ccba8440fee56a11291d77e932d081177c",
+  "study_results.json": "cd69d4817811d288749e76ad034b8652d77d7b25cfcbe05a82bbeb60b951ce5d"
+}

@@ -1,0 +1,16 @@
+{
+  "reproduce_run.py": "2234b54c16ca4b1e787b663df9b6fd12ca5c59e90d5047797624bd51004f337d",
+  "machine_temperature_system_failure.csv": "92bf5b87fc7f9bba8ca0b7ec63ccaac8cb4a1371a258e8c29a10ae9c018d82a4",
+  "reproduced_scores.json": "34021330e2257a9470670409a4cf16dfff2955fbea05c19a5746731d4230b2b9",
+  "report.json": "0524dafc927d9ed63a3d44d397b0b0dcba46b0ab97b6b691e5d9f8a10db31d1b",
+  "reproduction-output.txt": "2da8a23cd54864eee0b0a5cd02d31385cd9575c8f6be21616df0bbe7ae90b283",
+  "combined_windows.json": "1e1fbc4601321aad8d0f8b3784c8134299379f68f6c1f7777565f8ffd57ab6b1",
+  "NAB-LICENSE.txt": "0a0b4d0b10cb1f7ed9ab2993ef93defc03447e6eba9daca1315dd32dae4877e3",
+  "comparison.png": "72cdee10e4204692f933c48f756fd48a57f67eaa0735ee06631a3c78025ab3f1",
+  "NAB-data-README.md": "1d32963e44a52323b44affff374a1222ebe5ef19ef8f7f6c6fd7a747aa52db30",
+  "pip_freeze.txt": "5dbe4385a200b46ea7bd111fecbcba0974302ecd6d5b57cef23f1b076c7f24c2",
+  "results-table.csv": "a5aacb96ee5b32bc63792f331cb58d6fe465b97545c591f4ed513ef902b2c13a",
+  "protocol.json": "544479a7327124425358ffa923656fe23b51a91a081d4ac91a745e59f169d470",
+  "environment.txt": "fe06c29ef13a9ecd6ee2c4b1404733ade2d90718f20c92016eebb32ee0f48781",
+  "study_results.json": "9b25f911ceac6aa2ca64dbad46a996c42cb5633f4009b7067e8f333063c1654e"
+}
