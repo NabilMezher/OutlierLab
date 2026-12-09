@@ -17,7 +17,9 @@ Load a CSV, mark the events you know about, run up to ten detectors on the same 
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer (tested on 3.10 to 3.14).
+
+On Python 3.14 and newer, pip installs the pure-Python ruptures 1.0.6, because ruptures 1.1 has no ready-made Windows or macOS packages for those versions yet. Everything works the same; only the Kernel change detection is slower on long signals.
 
 **pip**
 
@@ -78,7 +80,7 @@ pip install -e ".[dev]"
 pytest --cov=outlierlab
 ```
 
-CI runs the tests on Ubuntu and Windows with Python 3.10, 3.11 and 3.12, with both pip and conda.
+CI runs the tests on Ubuntu, Windows and macOS with Python 3.10 to 3.14 (pip) and with conda on all three systems.
 
 ## Documentation
 

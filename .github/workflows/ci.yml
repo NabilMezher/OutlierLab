@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     env:
       MPLBACKEND: Agg # plots render without a screen
       # The Tk that comes with setup-python hangs on GitHub's macOS runners;
