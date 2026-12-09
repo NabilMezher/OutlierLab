@@ -17,6 +17,7 @@ from outlierlab.core.events import Event
 from outlierlab.core.metrics import score
 from outlierlab.core.state import ComparatorState
 from outlierlab.gui.compare_tab import CompareTab, _prepare_comparison, _Request, _worker
+from tests.tk_probe import SKIP_REASON, can_show_windows
 
 
 @pytest.fixture
@@ -177,6 +178,8 @@ def test_widget_shutdown_cancels_pending_callbacks(root, tab):
 
 
 def test_widget_controls_fit_the_default_window(root, tab):
+    if not can_show_windows():
+        pytest.skip(SKIP_REASON)
     root.geometry("1180x720")
     root.deiconify()
     root.update()

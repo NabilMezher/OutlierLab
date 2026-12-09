@@ -23,9 +23,10 @@ jobs:
       # first build on macOS shows up here instead of inside a test.
       - name: Warm up Matplotlib font cache
         run: python -c "import time; t=time.time(); import matplotlib.font_manager as fm; fm.findfont('DejaVu Sans'); print(f'font cache ready in {time.time()-t:.1f} s')"
-      # --timeout prints the stack of a hanging test and fails it after 5 min
+      # --timeout-method=thread dumps every thread stack and stops a test stuck
+      # inside Tk (C code), which the default signal method cannot interrupt
       # add --cov-fail-under=70 once the team reaches 70%
-      - run: pytest -v --timeout=300 --cov=outlierlab --cov-report=term-missing
+      - run: pytest -v --timeout=120 --timeout-method=thread --cov=outlierlab --cov-report=term-missing
 
   conda:
     runs-on: ${{ matrix.os }}
@@ -48,4 +49,4 @@ jobs:
       - run: pip install -e . --no-deps && pip install pytest-timeout
       - name: Warm up Matplotlib font cache
         run: python -c "import time; t=time.time(); import matplotlib.font_manager as fm; fm.findfont('DejaVu Sans'); print(f'font cache ready in {time.time()-t:.1f} s')"
-      - run: pytest -v --timeout=300
+      - run: pytest -v --timeout=120 --timeout-method=thread
