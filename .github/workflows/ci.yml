@@ -4,6 +4,7 @@ on: [push, pull_request]
 jobs:
   pip:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -17,12 +18,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev]" pytest-timeout
+      # Build Matplotlib's font cache once, in its own timed step, so a slow
+      # first build on macOS shows up here instead of inside a test.
+      - name: Warm up Matplotlib font cache
+        run: python -c "import time; t=time.time(); import matplotlib.font_manager as fm; fm.findfont('DejaVu Sans'); print(f'font cache ready in {time.time()-t:.1f} s')"
+      # --timeout prints the stack of a hanging test and fails it after 5 min
       # add --cov-fail-under=70 once the team reaches 70%
-      - run: pytest --cov=outlierlab --cov-report=term-missing
+      - run: pytest -v --timeout=300 --cov=outlierlab --cov-report=term-missing
 
   conda:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -38,5 +45,7 @@ jobs:
         with:
           environment-file: environment.yml
           activate-environment: outlierlab
-      - run: pip install -e . --no-deps
-      - run: pytest
+      - run: pip install -e . --no-deps && pip install pytest-timeout
+      - name: Warm up Matplotlib font cache
+        run: python -c "import time; t=time.time(); import matplotlib.font_manager as fm; fm.findfont('DejaVu Sans'); print(f'font cache ready in {time.time()-t:.1f} s')"
+      - run: pytest -v --timeout=300
