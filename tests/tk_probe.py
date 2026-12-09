@@ -25,12 +25,26 @@ root.destroy()
 """
 
 ENV_FLAG = "OUTLIERLAB_SHOW_WINDOWS"
+NO_GUI_FLAG = "OUTLIERLAB_NO_GUI"
+
+
+def gui_tests_enabled() -> bool:
+    """False where Tk widget tests cannot run reliably.
+
+    Linux without a display has no screen at all. On GitHub's macOS runners
+    the Tk bundled with setup-python can block forever in update(), so
+    ci.yml sets OUTLIERLAB_NO_GUI=1 for the pip jobs there; core, io and
+    worker-thread tests still run, and the conda job runs the GUI tests.
+    """
+    if os.environ.get(NO_GUI_FLAG) == "1":
+        return False
+    return sys.platform in ("win32", "darwin") or bool(os.environ.get("DISPLAY"))
 
 
 @functools.lru_cache(maxsize=None)
 def can_show_windows(timeout: float = 20.0) -> bool:
     """True if a Tk window can be shown and drawn here within ``timeout`` s."""
-    if sys.platform not in ("win32", "darwin") and not os.environ.get("DISPLAY"):
+    if not gui_tests_enabled():
         return False
     try:
         completed = subprocess.run(

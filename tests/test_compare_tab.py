@@ -17,7 +17,7 @@ from outlierlab.core.events import Event
 from outlierlab.core.metrics import score
 from outlierlab.core.state import ComparatorState
 from outlierlab.gui.compare_tab import CompareTab, _prepare_comparison, _Request, _worker
-from tests.tk_probe import SKIP_REASON, can_show_windows
+from tests.tk_probe import SKIP_REASON, can_show_windows, gui_tests_enabled
 
 
 @pytest.fixture
@@ -82,7 +82,7 @@ def test_worker_handles_requests_and_shutdown_without_tk(request_data):
 
 @pytest.fixture(scope="module")
 def root():
-    if sys.platform not in ("win32", "darwin") and not os.environ.get("DISPLAY"):
+    if not gui_tests_enabled():
         pytest.skip("Tk widget checks need a display; worker tests run headlessly")
     try:
         window = ctk.CTk()

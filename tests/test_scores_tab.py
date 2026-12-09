@@ -8,7 +8,7 @@ import threading
 import pandas as pd
 import pytest
 
-from tests.tk_probe import subprocess_env
+from tests.tk_probe import gui_tests_enabled, subprocess_env
 
 from outlierlab.core.detectors.base import RunResult
 from outlierlab.core.events import Event
@@ -128,7 +128,7 @@ def test_worker_returns_revision_and_stops(inputs):
 
 
 def require_display():
-    if sys.platform not in ("win32", "darwin") and not os.environ.get("DISPLAY"):
+    if not gui_tests_enabled():
         pytest.skip("Tk integration needs a display; scoring and sorting tests run headlessly")
 
 

@@ -17,7 +17,7 @@ from outlierlab.core.registry import make_default_spec
 from outlierlab.core.state import ComparatorState
 from outlierlab.gui.export_tab import EXPORT_OPTIONS, _manifest, _prepare_preview, _worker
 from outlierlab.io.export import reproduction_script
-from tests.tk_probe import subprocess_env
+from tests.tk_probe import gui_tests_enabled, subprocess_env
 
 
 @pytest.fixture
@@ -70,7 +70,7 @@ def test_worker_handles_preview_export_errors_and_shutdown(session, tmp_path):
 
 
 def run_gui_check(code, tmp_path):
-    if sys.platform not in ("win32", "darwin") and not os.environ.get("DISPLAY"):
+    if not gui_tests_enabled():
         pytest.skip("Tk checks need a display; export worker tests run headlessly")
     completed = subprocess.run(
         [sys.executable, "-c", code, str(tmp_path)], capture_output=True,

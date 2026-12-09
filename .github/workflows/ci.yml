@@ -12,6 +12,10 @@ jobs:
         python-version: ["3.10", "3.11", "3.12"]
     env:
       MPLBACKEND: Agg # plots render without a screen
+      # The Tk that comes with setup-python hangs on GitHub's macOS runners;
+      # skip Tk widget tests there (core, io and worker tests still run, and
+      # the conda job below runs the GUI tests on macOS). See tests/tk_probe.py
+      OUTLIERLAB_NO_GUI: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +44,7 @@ jobs:
         shell: bash -el {0}
     env:
       MPLBACKEND: Agg
+      # conda's Tk works on the macOS runner, so GUI tests run here.
     steps:
       - uses: actions/checkout@v4
       - uses: conda-incubator/setup-miniconda@v3
