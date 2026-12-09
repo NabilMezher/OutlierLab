@@ -6,6 +6,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import ruptures as rpt
+from ruptures.base import BaseCost
+from ruptures.costs import CostL2, CostRbf
 
 from outlierlab.core.detectors.base import AlarmInterval, Detector, RunResult
 from outlierlab.core.registry import default_params
@@ -107,16 +109,52 @@ class WindowDetector(_BaseRupturesDetector):
         return algo.predict(n_bkps=int(params["n_bkps"]))
 
 
+class _CostCosine(BaseCost):
+    """Kernel cost for the cosine kernel, for ruptures versions without CostCosine."""
+
+    model = "cosine"
+    min_size = 1
+
+    def fit(self, signal: np.ndarray) -> "_CostCosine":
+        x = signal.reshape(-1, 1) if signal.ndim == 1 else signal
+        norms = np.linalg.norm(x, axis=1, keepdims=True)
+        x = np.divide(x, norms, out=np.zeros_like(x, dtype=float), where=norms != 0)
+        self.signal = x
+        self.gram = x @ x.T
+        return self
+
+    def error(self, start: int, end: int) -> float:
+        sub = self.gram[start:end, start:end]
+        return float(np.trace(sub) - sub.sum() / (end - start))
+
+
+def _kernel_bkps(x: np.ndarray, kernel: str, min_size: int, pen: float) -> list[int]:
+    """Penalised kernel change point detection.
+
+    ruptures >= 1.1 has KernelCPD, a compiled solver. Its compiled part has no
+    ready-made Windows or macOS packages for Python 3.14+, so there OutlierLab
+    installs the pure-Python ruptures 1.0.6 instead. That version has no
+    KernelCPD, so we solve the same penalised objective with its pure-Python
+    PELT and the same kernel cost (linear kernel = L2 cost; rbf with the median
+    heuristic; cosine). Results are the same, only slower on long signals.
+    """
+    if hasattr(rpt, "KernelCPD"):
+        return rpt.KernelCPD(kernel=kernel, min_size=min_size).fit(x).predict(pen=pen)
+    costs = {"linear": CostL2, "rbf": CostRbf, "cosine": _CostCosine}
+    if kernel not in costs:
+        raise ValueError(f"Kernel not found: {kernel}")
+    algo = rpt.Pelt(custom_cost=costs[kernel](), min_size=min_size, jump=1).fit(x)
+    return algo.predict(pen=pen)
+
+
 class KernelCPDDetector(_BaseRupturesDetector):
     key = "kernel"
     name = "KernelCPD"
 
     def _predict_bkps(self, x: np.ndarray, params: dict[str, Any]) -> list[int]:
-        algo = rpt.KernelCPD(
-            kernel=str(params["kernel"]),
-            min_size=int(params["min_size"]),
-        ).fit(x)
-        return algo.predict(pen=float(params["pen"]))
+        return _kernel_bkps(
+            x, str(params["kernel"]), int(params["min_size"]), float(params["pen"]),
+        )
 
 
 CHANGE_DETECTORS: dict[str, type[Detector]] = {

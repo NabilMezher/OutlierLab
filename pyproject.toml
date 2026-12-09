@@ -17,12 +17,31 @@ authors = [
 keywords = ["anomaly detection", "changepoint detection", "time series", "gui", "pyod", "ruptures"]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
-dependencies = ["numpy", "pandas>=2.0", "matplotlib", "customtkinter", "scikit-learn", "pyod", "ruptures"]
+dependencies = [
+  "numpy",
+  "pandas>=2.0",
+  "matplotlib",
+  "customtkinter",
+  "scikit-learn",
+  "pyod",
+  # ruptures 1.1 has compiled parts with ready-made packages only up to
+  # Python 3.13. On 3.14+ use the last pure-Python release, which installs
+  # everywhere without a compiler; KernelCPD then runs through a pure-Python
+  # fallback (see core/detectors/changepoint.py). Relax this once ruptures
+  # publishes 3.14 wheels.
+  "ruptures>=1.1; python_version < '3.14'",
+  "ruptures==1.0.6; python_version >= '3.14'",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov"]
