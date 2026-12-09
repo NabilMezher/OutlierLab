@@ -9,6 +9,8 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
+from tests.tk_probe import gui_tests_enabled
+
 from outlierlab.core.detectors.base import RunResult
 from outlierlab.core.registry import make_default_spec
 from outlierlab.gui import detectors_tab
@@ -44,7 +46,7 @@ def test_preview_worker_returns_results_and_errors_without_tk(monkeypatch):
 
 
 def test_large_csv_load_stays_responsive_and_discards_old_preview():
-    if sys.platform not in ('win32', 'darwin') and not os.environ.get('DISPLAY'):
+    if not gui_tests_enabled():
         pytest.skip('GUI regression requires a display')
     code = r'''
 import threading,time

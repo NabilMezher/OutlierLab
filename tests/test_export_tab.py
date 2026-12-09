@@ -17,6 +17,7 @@ from outlierlab.core.registry import make_default_spec
 from outlierlab.core.state import ComparatorState
 from outlierlab.gui.export_tab import EXPORT_OPTIONS, _manifest, _prepare_preview, _worker
 from outlierlab.io.export import reproduction_script
+from tests.tk_probe import gui_tests_enabled, subprocess_env
 
 
 @pytest.fixture
@@ -69,11 +70,12 @@ def test_worker_handles_preview_export_errors_and_shutdown(session, tmp_path):
 
 
 def run_gui_check(code, tmp_path):
-    if sys.platform not in ("win32", "darwin") and not os.environ.get("DISPLAY"):
+    if not gui_tests_enabled():
         pytest.skip("Tk checks need a display; export worker tests run headlessly")
     completed = subprocess.run(
         [sys.executable, "-c", code, str(tmp_path)], capture_output=True,
         text=True, encoding="utf-8", errors="replace", timeout=90,
+        env=subprocess_env(),
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert "Exception in Tkinter callback" not in completed.stderr
@@ -82,7 +84,7 @@ def run_gui_check(code, tmp_path):
 
 def test_export_widget_options_preview_copy_errors_and_layout(tmp_path):
     run_gui_check('''
-import json, sys, time
+import json, os, sys, time
 from pathlib import Path
 from types import SimpleNamespace
 import customtkinter as ctk
@@ -169,7 +171,8 @@ tab._start_export()
 wait(lambda: not tab._busy)
 assert set(tab._last_paths) == {"report.json"}
 assert "Exported 1 files" in tab.status_label.cget("text")
-for geometry in ("1180x720", "900x650"):
+# Layout is only checked where a window can really be shown (see tests/tk_probe.py).
+for geometry in (("1180x720", "900x650") if os.environ.get("OUTLIERLAB_SHOW_WINDOWS") == "1" else ()):
     root.geometry(geometry)
     root.deiconify()
     root.update()
