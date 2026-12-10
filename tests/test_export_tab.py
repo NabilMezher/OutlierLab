@@ -266,3 +266,14 @@ assert completed.returncode == 0, completed.stderr
 reproduced = json.loads((moved / "reproduced_scores.json").read_text(encoding="utf-8"))
 assert reproduced["scores"] == gui_scores
 ''', tmp_path)
+
+
+def test_export_cache_is_invalidated_when_only_reference_changes():
+    from types import SimpleNamespace
+    from outlierlab.gui.export_tab import ExportTab
+
+    state = ComparatorState(events=[Event(10, 20)])
+    frame = SimpleNamespace(app=SimpleNamespace(app_state=state))
+    before = ExportTab._state_signature(frame)
+    state.events[0].ref = 15
+    assert ExportTab._state_signature(frame) != before

@@ -135,7 +135,7 @@ class ExportTab(ctk.CTkFrame):
         state = self.app.app_state
         return (
             id(state.data), state.source_path, state.value_col, state.missing_policy, state.seed, state.tolerance,
-            tuple((e.start, e.end, e.kind, e.note) for e in state.events),
+            tuple((e.start, e.end, e.kind, e.note, e.ref) for e in state.events),
             tuple((d.key, d.name, d.enabled, repr(d.params)) for d in state.detectors),
             tuple((key, id(r), r.detector_name, r.family, r.status, r.runtime_s, r.error,
                    tuple(tuple(interval) for interval in r.alarms), id(r.scores), r.threshold)

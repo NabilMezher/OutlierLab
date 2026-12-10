@@ -308,3 +308,15 @@ assert "No detector results" in scores_tab.summary_label.cget("text")
 app.destroy()
 assert not errors, errors
 ''')
+
+
+def test_score_cache_is_invalidated_when_only_reference_changes():
+    from types import SimpleNamespace
+    from outlierlab.core.state import ComparatorState
+    from outlierlab.gui.scores_tab import ScoresTab
+
+    state = ComparatorState(events=[Event(10, 20)])
+    frame = SimpleNamespace(app=SimpleNamespace(app_state=state))
+    before = ScoresTab._input_signature(frame)
+    state.events[0].ref = 15
+    assert ScoresTab._input_signature(frame) != before

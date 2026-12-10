@@ -104,6 +104,7 @@ def build_report(state: ComparatorState) -> dict[str, Any]:
         raise ValueError(f"Unknown missing-value policy: {state.missing_policy!r}")
     for event in state.events:
         _check_interval(event.start, event.end, len(series))
+        event.validate_ref()
         if event.kind not in ("anomaly", "change"):
             raise ValueError(f"Unknown event kind: {event.kind!r}")
 
