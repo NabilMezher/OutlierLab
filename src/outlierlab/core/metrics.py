@@ -59,10 +59,14 @@ def match_alarms(
     event may appear at most once. Duplicate alarms therefore incur false
     alarms, and a single broad alarm cannot claim several events.
 
-    Events are visited chronologically, with candidate alarms in start/end
-    order (original index breaks ties). Augmenting paths avoid losing hits
-    when a greedy choice would block another event. Ties are deterministic;
-    the matching maximizes the hit count, not a separate delay objective.
+    Matching uses a breadth-first augmenting-path algorithm for maximum
+    bipartite matching (a breadth-first variant of Kuhn's method, not
+    Hopcroft-Karp). Events are visited chronologically, with candidate alarms
+    in start/end order (original index breaks ties). Reassigning an existing
+    pair along an augmenting path avoids losing hits when a greedy choice
+    would block another event. Ties are deterministic; the matching maximizes
+    the hit count, not a separate delay objective. A three-event, four-alarm
+    worked example is documented in docs/metrics.md and tests/test_metrics.py.
 
     Delay is max(0, alarm.start - anchor), in samples, where anchor is the
     event's optional ref or, when absent, its start. A reference changes delay
