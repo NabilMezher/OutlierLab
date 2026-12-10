@@ -49,11 +49,12 @@ overwritten. The default bundle contains:
 
 | File | Contents |
 | --- | --- |
-| `report.json` | Analysis signal, timestamps, settings, events, resolved detector parameters, results, scores and environment metadata |
-| `reproduce_run.py` | Script that reruns completed detectors and verifies their event metrics against the report |
+| `report.json` | Analysis signal, timestamps, settings, events, resolved detector parameters, results, event scores, sampled PR curves/areas, and environment metadata |
+| `reproduce_run.py` | Script that reruns completed detectors and verifies their event metrics, PR curves and PR-AUC against the report |
 | `environment.txt` | Python, interpreter path, OS and relevant package versions |
 | `pip_freeze.txt` | Output of `python -m pip freeze` from the exporting interpreter |
 | `comparison.png` | Full-session signal and detector comparison figure |
+| `pr_curves.png` | Event PR curves over the contamination sweep, or a message explaining unavailable curves |
 
 The report always includes the exact analysis signal as JSON numbers, with
 missing values represented as `null`. The signal is already preprocessed;
@@ -71,6 +72,7 @@ files = export_session(
     include_environment=False,
     include_pip_freeze=False,
     include_plot=False,
+    include_pr_plot=False,
 )
 ```
 
@@ -102,6 +104,24 @@ The script writes `reproduced_scores.json` and compares event metrics with the
 original report. A mismatch raises an error instead of claiming success.
 Runtime is recorded for context but is not compared because it depends on
 the machine. Each rerun replaces only `reproduced_scores.json`.
+
+New reports store `pr_auc` and `pr_curves` separately from the existing
+`scores` mapping, keyed by detector. `pr_evaluation` records contamination
+levels, the threshold convention and the integration rule; `pr_unavailable`
+explains null entries. Reproduction reuses the saved levels and verifies the
+curves and areas as well as basic event scores. Old reports without these
+optional PR fields still reproduce their original event scores. The report
+schema remains version 1 with additive fields. Use the matching software
+revision: this does not make changed detector algorithms reproduce historical
+results automatically.
+
+The **PR curves (PNG)** option controls `include_pr_plot`; it is independent
+of the original comparison-image option. Both default to enabled. The PR
+image is derived from the same frozen report snapshot. It integrates only
+the observed recall range, without added endpoints; see
+[the precise conventions](metrics.md#precision-recall-curves-and-sampled-area).
+Keep these supplementary figures with the case-study exports unless the
+team chooses to incorporate one into an existing manuscript figure.
 
 ## Export requirements and limits
 

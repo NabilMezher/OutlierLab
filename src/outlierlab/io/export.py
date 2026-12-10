@@ -19,7 +19,7 @@ import pandas as pd
 
 from outlierlab.core.detectors.base import RunResult
 from outlierlab.core.events import Event
-from outlierlab.core.metrics import score
+from outlierlab.core.metrics import pr_evaluation_settings, pr_summary, score
 from outlierlab.core.registry import default_params, get_detector_meta
 from outlierlab.core.state import ComparatorState
 
@@ -122,6 +122,9 @@ def build_report(state: ComparatorState) -> dict[str, Any]:
 
     results = {}
     scores = {}
+    pr_curves = {}
+    pr_areas = {}
+    pr_unavailable = {}
     for key, result in state.results.items():
         if key not in specs or not specs[key].enabled:
             raise ValueError(f"Result {key!r} needs its enabled detector configuration")
@@ -143,6 +146,11 @@ def build_report(state: ComparatorState) -> dict[str, Any]:
         scores[key] = (
             asdict(score(result, state.events, tolerance)) if result.status == "done" else None
         )
+        summary = pr_summary(result, state.events, tolerance, n_rows=len(series))
+        pr_areas[key] = summary.auc
+        pr_curves[key] = list(summary.points) if summary.auc is not None else None
+        if summary.reason:
+            pr_unavailable[key] = summary.reason
 
     report = {
         "schema_version": 1,
@@ -165,6 +173,10 @@ def build_report(state: ComparatorState) -> dict[str, Any]:
         "detectors": detectors,
         "results": results,
         "scores": scores,
+        "pr_auc": pr_areas,
+        "pr_curves": pr_curves,
+        "pr_evaluation": pr_evaluation_settings(),
+        "pr_unavailable": pr_unavailable,
         "environment": capture_environment(),
     }
     # Normalize numpy values and reject unsupported/non-finite parameter
@@ -184,7 +196,7 @@ from pathlib import Path
 import pandas as pd
 
 from outlierlab.core.events import Event
-from outlierlab.core.metrics import score
+from outlierlab.core.metrics import PR_AUC_RULE, pr_evaluation_settings, pr_summary, score
 from outlierlab.core.runner import create_detector
 from outlierlab.core.seeding import set_global_seed
 
@@ -205,6 +217,15 @@ def main():
     specs = {spec["key"]: spec for spec in report["detectors"]}
     actual_scores = {}
     skipped = {}
+    has_pr = "pr_auc" in report
+    actual_pr_auc = dict.fromkeys(report["results"])
+    actual_pr_curves = dict.fromkeys(report["results"])
+    if has_pr:
+        evaluation = report["pr_evaluation"]
+        if evaluation["area_rule"] != PR_AUC_RULE:
+            raise ValueError("Unsupported PR-AUC integration rule")
+        if evaluation["threshold_rule"] != pr_evaluation_settings()["threshold_rule"]:
+            raise ValueError("Unsupported PR sweep threshold rule")
     for key, original in report["results"].items():
         if original["status"] != "done":
             skipped[key] = original["status"]
@@ -214,8 +235,19 @@ def main():
             series, seed=settings["seed"], **specs[key]["params"]
         )
         actual_scores[key] = asdict(score(result, events, settings["tolerance"]))
+        if has_pr:
+            summary = pr_summary(
+                result, events, settings["tolerance"], n_rows=len(series),
+                levels=evaluation["contamination_levels"],
+            )
+            actual_pr_auc[key] = summary.auc
+            actual_pr_curves[key] = (
+                [list(point) for point in summary.points] if summary.auc is not None else None
+            )
     expected_scores = {key: value for key, value in report["scores"].items() if value is not None}
     output = {"scores": actual_scores, "skipped": skipped}
+    if has_pr:
+        output.update(pr_auc=actual_pr_auc, pr_curves=actual_pr_curves)
     (folder / "reproduced_scores.json").write_text(
         json.dumps(output, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
     )
@@ -224,7 +256,14 @@ def main():
             "Reproduced scores differ from report.json. Check the saved data, "
             "settings and dependency versions. See reproduced_scores.json."
         )
+    if has_pr and (actual_pr_auc != report["pr_auc"] or actual_pr_curves != report["pr_curves"]):
+        raise RuntimeError(
+            "Reproduced PR curves or PR-AUC differ from report.json. "
+            "Check the sweep settings and dependency versions. See reproduced_scores.json."
+        )
     print(f"Reproduced scores for {len(actual_scores)} completed detector(s).")
+    if has_pr:
+        print("Verified saved PR curves and sampled PR-AUC.")
     if skipped:
         print(f"Skipped {len(skipped)} non-completed run(s); their statuses remain in report.json.")
 
@@ -258,11 +297,12 @@ def export_session(
     include_environment: bool = True,
     include_pip_freeze: bool = True,
     include_plot: bool = True,
+    include_pr_plot: bool = True,
 ) -> dict[str, Path]:
     """Write a session bundle into a new or empty folder, returning file paths.
 
     Always write report.json. Optional outputs are reproduce_run.py,
-    environment.txt, pip_freeze.txt and comparison.png. All content is
+    environment.txt, pip_freeze.txt, comparison.png and pr_curves.png. All content is
     prepared before writing, so serialization, plotting or environment
     capture failures cannot leave a misleading report. Existing files are
     never overwritten. Call from a worker thread when used by the GUI.
@@ -303,6 +343,19 @@ def export_session(
             with BytesIO() as buffer:
                 figure.savefig(buffer, format="png", dpi=150)
                 payloads["comparison.png"] = buffer.getvalue()
+        finally:
+            figure.clear()
+    if include_pr_plot:
+        from outlierlab.core.plotting import build_pr_curve_figure
+
+        figure = build_pr_curve_figure(
+            {key: points for key, points in report["pr_curves"].items() if points is not None},
+            detector_names={key: result["detector_name"] for key, result in report["results"].items()},
+        )
+        try:
+            with BytesIO() as buffer:
+                figure.savefig(buffer, format="png", dpi=150)
+                payloads["pr_curves.png"] = buffer.getvalue()
         finally:
             figure.clear()
     folder.mkdir(parents=True, exist_ok=True)

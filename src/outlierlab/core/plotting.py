@@ -178,3 +178,45 @@ def build_comparison_figure(
     axes[-1].set_xlim(start - 0.5, end + 0.5)
     axes[-1].set_xlabel("Sample (row position)")
     return figure
+
+
+def build_pr_curve_figure(
+    curves: Mapping[str, Sequence[tuple[float, float, float]]],
+    *, detector_names: Mapping[str, str] | None = None,
+) -> Figure:
+    """Plot measured event PR points and their documented trapezoidal area.
+
+    Input triples are (contamination, precision, recall), typically taken
+    directly from report.json's pr_curves. No detectors are fitted here.
+    Lines join maximum precision at each distinct recall; faint crosses retain
+    all measured points, including those sharing a recall. No endpoints are
+    extrapolated. An empty mapping produces an explanatory figure.
+    """
+    from outlierlab.core.metrics import _pr_coordinates, pr_auc
+
+    figure = Figure(figsize=(8, 5.2), dpi=100)
+    axis = figure.add_subplot(111)
+    plotted = 0
+    for key, points in curves.items():
+        coordinates = _pr_coordinates(points)
+        if not coordinates:
+            continue
+        recall, precision = zip(*coordinates)
+        label = detector_names.get(key, key) if detector_names is not None else key
+        line, = axis.plot(recall, precision, marker="o", label=f"{label}: {pr_auc(points):.3f}")
+        axis.scatter([r for _, _, r in points], [p for _, p, _ in points],
+                     color=line.get_color(), marker="x", alpha=0.45)
+        line.set_gid(f"pr-{key}")
+        plotted += 1
+    axis.set(xlim=(-0.02, 1.02), ylim=(-0.02, 1.02), xlabel="Event recall", ylabel="Event precision",
+             title="Contamination sweep: event precision-recall")
+    axis.grid(alpha=0.25)
+    if plotted:
+        axis.legend(title="Detector: sampled PR-AUC", loc="best")
+    else:
+        axis.text(0.5, 0.5, "PR curves unavailable\nCompleted anomaly scores and marked anomaly events are required.",
+                  transform=axis.transAxes, ha="center", va="center", wrap=True)
+    figure.text(0.5, 0.02, "Area covers measured recall only; no extrapolation. A constant recall gives zero area.",
+                ha="center", fontsize=9)
+    figure.tight_layout(rect=(0, 0.05, 1, 1))
+    return figure

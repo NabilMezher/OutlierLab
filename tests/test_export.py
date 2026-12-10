@@ -51,7 +51,8 @@ def session(completed_session):
 
 def minimal_export(state, folder):
     return export_session(
-        state, folder, include_plot=False, include_environment=False, include_pip_freeze=False,
+        state, folder, include_plot=False, include_pr_plot=False,
+        include_environment=False, include_pip_freeze=False,
     )
 
 
@@ -86,7 +87,7 @@ def test_default_bundle_has_all_files_and_real_environment(session, tmp_path, mo
         monkeypatch.setattr(export, "_pip_freeze", lambda: freeze_output.encode("utf-8"))
     paths = export_session(session, tmp_path / "bundle")
     assert set(paths) == {
-        "report.json", "reproduce_run.py", "environment.txt", "pip_freeze.txt", "comparison.png",
+        "report.json", "reproduce_run.py", "environment.txt", "pip_freeze.txt", "comparison.png", "pr_curves.png",
     }
     report = json.loads(paths["report.json"].read_text(encoding="utf-8"))
     assert report["events"][1]["note"] == session.events[1].note
@@ -104,9 +105,10 @@ def test_reproduction_reruns_real_detectors_after_bundle_is_moved(session, tmp_p
     completed = run_script(folder, cwd=tmp_path)
     assert completed.returncode == 0, completed.stderr
     assert "Reproduced scores for 2" in completed.stdout
-    expected = build_report(session)["scores"]
+    expected = build_report(session)
     actual = json.loads((folder / "reproduced_scores.json").read_text(encoding="utf-8"))
-    assert actual == {"scores": expected, "skipped": {}}
+    assert actual == {"scores": expected["scores"], "skipped": {},
+                      "pr_auc": expected["pr_auc"], "pr_curves": expected["pr_curves"]}
 
 
 def test_reference_is_exported_and_reproduced_from_the_labelled_point(session, tmp_path):
@@ -191,7 +193,7 @@ def test_minimal_report_only_and_empty_existing_folder(session, tmp_path):
     folder = tmp_path / "empty"
     folder.mkdir()
     paths = export_session(
-        session, folder, include_script=False, include_plot=False,
+        session, folder, include_script=False, include_plot=False, include_pr_plot=False,
         include_environment=False, include_pip_freeze=False,
     )
     assert set(paths) == {"report.json"}
@@ -331,3 +333,76 @@ def test_plot_and_report_share_snapshot_if_state_changes_during_export(session, 
     assert captured["keys"] == list(report["results"])
     assert [asdict(event) for event in captured["events"]] == report["events"]
     assert captured["tolerance"] == report["settings"]["tolerance"] == 3
+
+
+def test_report_contains_seven_pr_points_and_area_without_refitting(session, monkeypatch):
+    from outlierlab.core.metrics import pr_summary
+    from outlierlab.core.detectors import outlier
+
+    def no_fit(*args, **kwargs):
+        pytest.fail('Export must reuse fitted scores, not refit detectors')
+    monkeypatch.setattr(outlier._BasePyODDetector, 'fit_detect', no_fit)
+    report = build_report(session)
+    expected = pr_summary(session.results['iforest'], session.events, session.tolerance)
+    assert len(report['pr_curves']['iforest']) == 7
+    assert report['pr_auc']['iforest'] == expected.auc
+    assert report['pr_auc']['pelt'] is None and report['pr_curves']['pelt'] is None
+    assert report['pr_evaluation']['contamination_levels'] == list(outlier.SWEEP_LEVELS)
+
+
+@pytest.mark.parametrize('field', ['pr_auc', 'pr_curves'])
+def test_reproduction_detects_tampered_pr_results(session, tmp_path, field):
+    folder = tmp_path / field
+    paths = minimal_export(session, folder)
+    report = json.loads(paths['report.json'].read_text(encoding='utf-8'))
+    if field == 'pr_auc':
+        report[field]['iforest'] = -1
+    else:
+        report[field]['iforest'][0][1] = -1
+    paths['report.json'].write_text(json.dumps(report), encoding='utf-8')
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode != 0
+    assert 'Reproduced PR curves or PR-AUC differ' in completed.stderr
+
+
+def test_legacy_report_without_pr_fields_still_reproduces(session, tmp_path):
+    folder = tmp_path / 'legacy-no-pr'
+    paths = minimal_export(session, folder)
+    report = json.loads(paths['report.json'].read_text(encoding='utf-8'))
+    for field in ['pr_auc', 'pr_curves', 'pr_evaluation', 'pr_unavailable']:
+        report.pop(field)
+    paths['report.json'].write_text(json.dumps(report), encoding='utf-8')
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode == 0, completed.stderr
+    actual = json.loads((folder / 'reproduced_scores.json').read_text(encoding='utf-8'))
+    assert actual == {'scores': report['scores'], 'skipped': {}}
+
+
+def test_reproduction_uses_saved_sweep_levels(session, tmp_path, monkeypatch):
+    from outlierlab.core.detectors import outlier
+
+    monkeypatch.setattr(outlier, 'SWEEP_LEVELS', (.01, .1))
+    folder = tmp_path / 'custom-levels'
+    paths = minimal_export(session, folder)
+    report = json.loads(paths['report.json'].read_text(encoding='utf-8'))
+    assert len(report['pr_curves']['iforest']) == 2
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode == 0, completed.stderr
+    assert 'Verified saved PR curves' in completed.stdout
+
+
+def test_missing_scores_and_labels_export_null_pr_auc_with_reason(session):
+    session.results['iforest'].scores = None
+    report = build_report(session)
+    assert report['pr_auc']['iforest'] is None
+    assert 'unavailable' in report['pr_unavailable']['iforest']
+    session.events.clear()
+    assert build_report(session)['pr_auc']['iforest'] is None
+
+
+def test_default_bundle_includes_pr_plot_and_option_can_exclude_it(session, tmp_path):
+    with_plot = export_session(session, tmp_path/'with', include_environment=False,
+                               include_pip_freeze=False, include_plot=False)
+    assert with_plot['pr_curves.png'].read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+    without_plot = minimal_export(session, tmp_path/'without')
+    assert 'pr_curves.png' not in without_plot

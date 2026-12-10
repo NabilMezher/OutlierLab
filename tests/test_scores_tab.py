@@ -320,3 +320,97 @@ def test_score_cache_is_invalidated_when_only_reference_changes():
     before = ScoresTab._input_signature(frame)
     state.events[0].ref = 15
     assert ScoresTab._input_signature(frame) != before
+
+
+def test_pr_auc_is_numeric_sortable_and_blank_for_changes(inputs):
+    import numpy as np
+    from outlierlab.core.metrics import pr_summary
+
+    results, events = inputs
+    results['iforest'].scores = np.arange(30, dtype=float)
+    rows = _prepare_rows(results, events, 3, 30)
+    assert rows[0].value('pr_auc') is None
+    assert rows[1].value('pr_auc') is None
+    assert rows[2].value('pr_auc') == pr_summary(results['iforest'], events, 3).auc
+    assert _sort_rows(rows, 'pr_auc', True)[0].key == 'iforest'
+    assert ('iforest', 'pr_auc') in _best_cells(rows)
+    assert all(row.value('pr_auc') is None for row in _prepare_rows(results, [], 3, 30))
+
+
+def test_missing_or_bad_anomaly_scores_do_not_hide_basic_metrics(inputs):
+    import numpy as np
+
+    results, events = inputs
+    for values in [None, np.ones(29), np.full(30, np.nan)]:
+        results['iforest'].scores = values
+        row = _prepare_rows(results, events, 3, 30)[-1]
+        assert row.status == 'done' and row.metrics is not None
+        assert row.pr.auc is None and row.pr.reason
+
+
+def test_score_cache_detects_inplace_changes_to_anomaly_scores(inputs):
+    from types import SimpleNamespace
+    import numpy as np
+    from outlierlab.core.state import ComparatorState
+    from outlierlab.gui.scores_tab import ScoresTab
+
+    results, events = inputs
+    results['iforest'].scores = np.arange(30, dtype=float)
+    frame = SimpleNamespace(app=SimpleNamespace(app_state=ComparatorState(results=results, events=events)))
+    before = ScoresTab._input_signature(frame)
+    results['iforest'].scores[0] = 999
+    assert ScoresTab._input_signature(frame) != before
+
+
+def test_widget_pr_auc_uses_score_snapshots_and_updates_after_score_edits():
+    run_gui_check('''
+import time
+import numpy as np
+import pandas as pd
+import customtkinter as ctk
+from types import SimpleNamespace
+from outlierlab.core.state import ComparatorState
+from outlierlab.core.events import Event
+from outlierlab.core.detectors.base import RunResult
+from outlierlab.core.metrics import pr_summary
+from outlierlab.gui.scores_tab import ScoresTab
+root=ctk.CTk()
+root.withdraw()
+errors=[]
+root.report_callback_exception=lambda kind,value,tb:errors.append(str(value))
+values=np.zeros(200)
+values[np.arange(10,200,20)]=np.arange(1,11)
+state=ComparatorState(data=pd.DataFrame({'x':np.zeros(200)}),value_col='x',tolerance=0,
+    events=[Event(90,90),Event(130,130),Event(190,190)],
+    results={'iforest':RunResult('iforest','IForest','anomaly',[(190,190)],scores=values),
+             'pelt':RunResult('pelt','PELT','change',[(10,10)])})
+tab=ScoresTab(root,SimpleNamespace(app_state=state))
+tab.pack(fill='both',expand=True)
+def wait():
+    deadline=time.monotonic()+10
+    while time.monotonic()<deadline:
+        root.update()
+        if not tab._pending:
+            return
+        time.sleep(.01)
+    raise AssertionError('PR-AUC did not update')
+wait()
+assert tab.tree.set('iforest','pr_auc') == '* 0.417'
+assert tab.tree.set('pelt','pr_auc') == '--'
+tab._sort('pr_auc')
+assert tab.tree.get_children()[0]=='iforest'
+tab.tree.selection_set('iforest')
+tab._show_details()
+assert 'without extrapolation' in tab.detail_label.cget('text')
+state.results['iforest'].scores[:]=1
+tab.refresh()
+wait()
+assert tab.tree.set('iforest','pr_auc')=='* 0.000'
+state.events=[]
+tab.refresh()
+wait()
+assert tab.tree.set('iforest','pr_auc')=='--'
+tab.destroy()
+root.destroy()
+assert not errors,errors
+''')

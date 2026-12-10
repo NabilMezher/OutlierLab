@@ -11,7 +11,7 @@ Load a CSV, mark the events you know about, run up to ten detectors on the same 
 
 - **Ten detectors in one place:** five changepoint detectors from [ruptures](https://centre-borelli.github.io/ruptures-docs/) (PELT, Binary segmentation, Bottom-up, Sliding window, Kernel change detection) and five outlier detectors from [PyOD](https://pyod.readthedocs.io/) (Isolation Forest, Local Outlier Factor, k-Nearest Neighbours, ECOD, One-class SVM).
 - **Your own ground truth:** click or drag on the plot to mark point and range events, or load them from a 0/1 label column.
-- **Fair scoring:** alarms are matched to events within a tolerance you choose. The Scores tab reports found and missed events, false alarms, precision, recall, F1, mean delay and runtime.
+- **Fair scoring:** alarms are matched to events within a tolerance you choose. The Scores tab reports found and missed events, false alarms, precision, recall, F1, mean delay and runtime. Anomaly detectors also get PR curves and sampled PR-AUC from a seven-level contamination sweep without refitting.
 - **Reproducible:** one seed for every random step. Export writes `report.json`, a `reproduce_run.py` script, the environment and pip freeze, and the comparison plot.
 - **Works offline:** a desktop app built on CustomTkinter and Matplotlib. No server and no account.
 
@@ -72,6 +72,24 @@ python examples/run_headless_demo.py
 ```
 
 See [examples/README.md](https://github.com/NabilMezher/OutlierLab/blob/main/examples/README.md) for the example datasets: a synthetic pump sensor and the real NYC taxi series from the Numenta Anomaly Benchmark.
+
+## Precision-recall sweep
+
+The **PR-AUC (sweep)** column in Scores summarizes event matching across
+contamination levels 0.005–0.10. Export records the measured points and can
+save `pr_curves.png` beside the session report. The reproduction script
+verifies the saved curves and areas. The area covers measured recall only;
+it is not average precision or VUS-PR. See the
+[precise scoring conventions](docs/metrics.md#precision-recall-curves-and-sampled-area).
+
+![Illustrative pump-data PR curves](docs/images/pr-curves-example.png)
+
+Generate this API demonstration with
+`python examples/pr_curve_demo.py --output pr-demo` (choose a new folder).
+It uses the bundled pump signal and five anomaly detectors with seed 42;
+it is an illustration, not the coordinated v1.1.0 case-study rerun. Keep
+case-study PR plots as supplementary artifacts unless the team chooses to
+incorporate one into an existing paper figure.
 
 ## Run the tests
 
