@@ -167,7 +167,7 @@ class ScoresTab(ctk.CTkFrame):
         state = self.app.app_state
         return (
             id(state.data), state.value_col, len(state.data) if state.data is not None else 0,
-            state.tolerance, tuple((e.start, e.end, e.kind) for e in state.events),
+            state.tolerance, tuple((e.start, e.end, e.kind, e.ref) for e in state.events),
             tuple((key, r.detector_name, r.family, r.status, r.runtime_s, r.error,
                    tuple(tuple(interval) for interval in r.alarms)) for key, r in state.results.items()),
         )

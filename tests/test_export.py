@@ -109,6 +109,39 @@ def test_reproduction_reruns_real_detectors_after_bundle_is_moved(session, tmp_p
     assert actual == {"scores": expected, "skipped": {}}
 
 
+def test_reference_is_exported_and_reproduced_from_the_labelled_point(session, tmp_path):
+    session.events[0] = Event(30, 50, "change", ref=40)
+    folder = tmp_path / "referenced"
+    paths = minimal_export(session, folder)
+    report = json.loads(paths["report.json"].read_text(encoding="utf-8"))
+    assert report["events"][0]["ref"] == 40
+    assert report["scores"]["pelt"]["mean_delay"] == 0
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode == 0, completed.stderr
+    reproduced = json.loads((folder / "reproduced_scores.json").read_text(encoding="utf-8"))
+    assert reproduced["scores"] == report["scores"]
+
+
+def test_old_report_without_reference_still_reproduces(session, tmp_path):
+    folder = tmp_path / "legacy"
+    paths = minimal_export(session, folder)
+    report = json.loads(paths["report.json"].read_text(encoding="utf-8"))
+    for event in report["events"]:
+        event.pop("ref")
+    paths["report.json"].write_text(json.dumps(report), encoding="utf-8")
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode == 0, completed.stderr
+    reproduced = json.loads((folder / "reproduced_scores.json").read_text(encoding="utf-8"))
+    assert reproduced["scores"] == report["scores"]
+
+
+def test_export_rejects_mutated_reference_even_without_completed_runs(session):
+    session.events[0].ref = 41  # The event is the single point at row 40.
+    session.results.clear()
+    with pytest.raises(ValueError, match="ref"):
+        build_report(session)
+
+
 def test_script_reports_mismatches_instead_of_claiming_success(session, tmp_path):
     folder = tmp_path / "bundle"
     minimal_export(session, folder)

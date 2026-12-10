@@ -64,8 +64,11 @@ def match_alarms(
     when a greedy choice would block another event. Ties are deterministic;
     the matching maximizes the hit count, not a separate delay objective.
 
-    Delay is max(0, alarm.start - event.start), in samples. An alarm already
-    active at event onset has delay zero. Non-completed runs are rejected.
+    Delay is max(0, alarm.start - anchor), in samples, where anchor is the
+    event's optional ref or, when absent, its start. A reference changes delay
+    only, not eligibility, matching order, or the precision/recall counts.
+    An alarm active before the anchor has delay zero. Non-completed runs
+    are rejected.
     """
     if isinstance(tolerance, bool) or not isinstance(tolerance, Integral) or tolerance < 0:
         raise ValueError("tolerance must be a non-negative integer number of samples")
@@ -77,6 +80,7 @@ def match_alarms(
         _validate_interval(start, end)
     for event in events:
         _validate_interval(event.start, event.end)
+        event.validate_ref()
         if event.kind not in ("anomaly", "change"):
             raise ValueError(f"Unknown event kind: {event.kind!r}")
 
@@ -127,7 +131,10 @@ def match_alarms(
         AlarmMatch(
             alarm_index=alarm_index,
             event_index=event_index,
-            delay=max(0, int(result.alarms[alarm_index][0] - events[event_index].start)),
+            delay=max(0, int(result.alarms[alarm_index][0] - (
+                events[event_index].ref if events[event_index].ref is not None
+                else events[event_index].start
+            ))),
         )
         for event_index, alarm_index in sorted(event_to_alarm.items())
     ]

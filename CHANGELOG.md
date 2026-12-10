@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Allow events to carry an optional reference row for detection delay. NAB
+  windows can now use their labelled anomaly timestamp instead of the window
+  start. Matching and other event scores are unchanged; old exports without
+  reference points remain readable. Scores and export previews update when a
+  reference changes. Document verified NAB timestamp-to-row mappings.
+
 ## 1.0.0 - 2026-12-08
 
 First public release.

@@ -44,11 +44,29 @@ their harmonic mean. Zero denominators produce `0.0`. With no relevant
 annotations, all alarms are unmatched and these rates do not establish
 detector quality.
 
-Delay is the alarm start minus the matched event start, clipped at zero.
-An early alarm accepted through tolerance, or an alarm active at onset,
+Delay is the alarm start minus the matched event's reference row (`Event.ref`),
+clipped at zero. When `ref` is absent or `None`, the event start is used, so
+existing annotations and reports retain their previous scoring behavior.
+The optional reference must be an integer inside the inclusive event window;
+it changes delay only, not alarm eligibility, matching order, or other metrics.
+An early alarm accepted through tolerance, or an alarm active at the reference,
 therefore has zero delay. Mean delay averages matched events only; it is
 `None` when no event matched, which exports as JSON `null`. Runtime stays
 in `RunResult.runtime_s`.
+
+```python
+event = Event(100, 200, ref=150)
+# An alarm starting at row 155 has delay 5, rather than 55 from the window start.
+# An alarm at row 120 still matches the window and has clipped delay zero.
+```
+
+For NAB range labels, use the anomaly timestamp from `combined_labels.json`
+as the reference, not the start or an assumed midpoint of the window. See
+[the verified timestamp-to-row mapping](nab-reference-points.md). Exports save
+`ref` in each event and reproduction restores it; old reports that omit the
+field load with `ref=None`. Positions refer to the analyzed rows: remap labels
+if preprocessing removes or reorders samples. This remains an offline,
+nonnegative sample offset, not a measurement of prospective warning time.
 
 Only runs with status `done` are scored. Other statuses raise `ValueError`;
 the GUI should display their status without numeric scores. Invalid

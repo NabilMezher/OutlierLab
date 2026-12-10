@@ -8,6 +8,29 @@ def test_point_event_is_valid():
     assert e.kind == "anomaly"
 
 
+@pytest.mark.parametrize("ref", [None, 10, 15, 20])
+def test_optional_reference_must_be_inside_event(ref):
+    assert Event(10, 20, ref=ref).ref == ref
+
+
+@pytest.mark.parametrize("ref", [9, 21, -1, 15.0, True, False, "15", float("nan")])
+def test_invalid_reference_is_rejected(ref):
+    with pytest.raises(ValueError, match="ref"):
+        Event(10, 20, ref=ref)
+
+
+def test_event_checks_reject_a_reference_mutated_outside_its_window():
+    event = Event(10, 20, ref=15)
+    event.ref = 21
+    with pytest.raises(ValueError, match="ref"):
+        check_events([event], n_rows=30)
+
+
+def test_legacy_positional_note_and_missing_reference_remain_compatible():
+    event = Event(10, 20, "anomaly", "Legacy note")
+    assert event.note == "Legacy note" and event.ref is None
+
+
 def test_backwards_range_is_rejected():
     with pytest.raises(ValueError):
         Event(10, 3)

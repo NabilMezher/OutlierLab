@@ -81,6 +81,38 @@ def test_delay_is_measured_from_event_start(alarm, delay):
     assert score(run([alarm]), [Event(10, 12)], 2).mean_delay == delay
 
 
+@pytest.mark.parametrize("alarm,delay", [(8, 0), (12, 0), (20, 0), (24, 4), (32, 12)])
+def test_delay_uses_optional_reference_without_changing_matches(alarm, delay):
+    result = run([(alarm, alarm)])
+    legacy_event = Event(10, 30)
+    anchored_event = Event(10, 30, ref=20)
+    legacy = score(result, [legacy_event], 2)
+    anchored = score(result, [anchored_event], 2)
+    assert match_alarms(result, [anchored_event], 2) == [AlarmMatch(0, 0, delay)]
+    assert anchored.mean_delay == delay
+    assert {k: v for k, v in asdict(anchored).items() if k != "mean_delay"} == {
+        k: v for k, v in asdict(legacy).items() if k != "mean_delay"
+    }
+
+
+def test_reference_does_not_restrict_matching_to_the_reference_point():
+    # This alarm is far from the reference but still overlaps the event window.
+    assert score(run([(11, 11)]), [Event(10, 30, ref=29)], 0).found_events == 1
+
+
+def test_delay_averages_reference_and_legacy_events():
+    assert score(run([(24, 24), (42, 42)]), [
+        Event(10, 30, ref=20), Event(40, 45),
+    ], 0).mean_delay == 3
+
+
+def test_scoring_rejects_mutated_invalid_reference():
+    event = Event(10, 30, ref=20)
+    event.ref = 31
+    with pytest.raises(ValueError, match="ref"):
+        score(run([(20, 20)]), [event])
+
+
 @pytest.mark.parametrize(
     "alarms,events,missed,false_alarms",
     [([], [], 0, 0), ([], [Event(10, 10)], 1, 0), ([(10, 10)], [], 0, 1),
