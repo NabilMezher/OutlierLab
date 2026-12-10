@@ -250,7 +250,7 @@ app.app_state.seed = 99
 app.app_state.tolerance = 0
 app.refresh_all()
 wait(lambda: not export_tab._busy)
-assert "Exported 5 files" in export_tab.status_label.cget("text")
+assert "Exported 6 files" in export_tab.status_label.cget("text")
 report = json.loads((destination / "report.json").read_text(encoding="utf-8"))
 assert report["scores"] == gui_scores
 assert report["settings"]["seed"] == 42 and report["settings"]["tolerance"] == 6
@@ -276,4 +276,16 @@ def test_export_cache_is_invalidated_when_only_reference_changes():
     frame = SimpleNamespace(app=SimpleNamespace(app_state=state))
     before = ExportTab._state_signature(frame)
     state.events[0].ref = 15
+    assert ExportTab._state_signature(frame) != before
+
+
+def test_export_cache_detects_inplace_score_array_changes(session):
+    from types import SimpleNamespace
+    import numpy as np
+    from outlierlab.gui.export_tab import ExportTab
+
+    session.results['pelt'].scores = np.arange(30, dtype=float)
+    frame = SimpleNamespace(app=SimpleNamespace(app_state=session))
+    before = ExportTab._state_signature(frame)
+    session.results['pelt'].scores[0] = 999
     assert ExportTab._state_signature(frame) != before

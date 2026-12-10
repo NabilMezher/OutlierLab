@@ -119,6 +119,60 @@ field load with `ref=None`. Positions refer to the analyzed rows: remap labels
 if preprocessing removes or reorders samples. This remains an offline,
 nonnegative sample offset, not a measurement of prospective warning time.
 
+## Precision-recall curves and sampled area
+
+`pr_curve(result, events, tolerance, sweep)` returns triples of
+`(contamination, precision, recall)` sorted by contamination. Pass a completed
+anomaly `RunResult`, marked anomaly events and the mapping returned by
+`outlierlab.core.detectors.outlier.sweep_alarms(result.scores)`. The helper
+reuses the fitted scores, thresholds them at each `(1 - contamination)`
+quantile using strict `>`, and groups contiguous flagged rows into alarms.
+Each point is scored with the existing one-to-one event matching; it is not
+a sample-wise classification metric.
+
+```python
+from outlierlab.core.detectors.outlier import sweep_alarms
+from outlierlab.core.metrics import pr_curve, pr_auc, pr_summary
+
+points = pr_curve(result, events, tolerance=6, sweep=sweep_alarms(result.scores))
+area = pr_auc(points)
+summary = pr_summary(result, events, tolerance=6)  # default sweep, no refitting
+```
+
+The default levels are 0.005, 0.01, 0.02, 0.03, 0.05, 0.075 and 0.10. Keep
+the same levels, annotations and tolerance when comparing results. Increasing
+contamination can merge alarm intervals, so event recall need not increase
+monotonically with contamination.
+
+`pr_auc(points)` sorts by recall, retaining the highest measured precision
+at each duplicate recall. For adjacent distinct points it sums
+`(recall2 - recall1) * (precision1 + precision2) / 2`. There is no synthetic
+endpoint, extrapolation, recall-span normalization or precision envelope
+across distinct recall values. The result is the area over the **observed
+recall range only**. Empty input or fewer than two distinct recall values
+give zero area; constant perfect precision/recall also has zero-width area.
+The numeric bounds are 0 to 1, but reaching only a narrow recall range can
+give a low value. Inspect the measured points and recall range together.
+
+This is a finite-sweep, event-level PR area, not average precision or VUS-PR
+and not a fully threshold-free evaluation. Trapezoidal interpolation also
+differs from non-interpolated average precision; see the
+[scikit-learn metric documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
+
+`pr_summary` returns a `PRSummary` containing `.points`, `.auc` and `.reason`.
+It returns `auc=None` with a reason for changepoints, non-completed runs,
+missing or non-finite score arrays, absent anomaly labels, or an inconsistent
+signal length. Pass `n_rows=len(series)` to check score-array length. The
+optional `levels` argument replays a saved sweep instead of current defaults.
+Basic `Score` values and the `score()` API are unchanged.
+
+The Scores tab and exporter use this same summary function. Reports keep
+`pr_auc` and `pr_curves` keyed by detector, with JSON null for unavailable
+values, and capture the level list and area rule in `pr_evaluation`.
+`reproduce_run.py` verifies both curves and areas when these fields are
+present; legacy reports without them continue to check their original event
+scores. See [export details](export.md).
+
 Only runs with status `done` are scored. Other statuses raise `ValueError`;
 the GUI should display their status without numeric scores. Invalid
 tolerance, interval endpoints or event types also raise `ValueError`.

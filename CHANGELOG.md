@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add event precision-recall curves from the seven-level PyOD contamination
+  sweep without refitting. Show sampled PR-AUC in Scores, save curves and
+  integration settings in reports, verify them during reproduction, and
+  optionally export a PR-curve PNG. Unavailable areas remain blank/null.
+
 - Name the breadth-first augmenting-path matching method and document a
   three-event, four-alarm example showing why a greedy assignment can miss
   an event. Test the exact pairs, delays, and aggregate scores.

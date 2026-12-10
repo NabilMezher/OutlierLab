@@ -201,3 +201,26 @@ assert 'matplotlib.pyplot' not in sys.modules
         cwd=Path(__file__).resolve().parents[1] / "src",
     )
     assert completed.returncode == 0, completed.stderr
+
+
+def test_pr_plot_uses_observed_coordinates_and_reports_area():
+    from outlierlab.core.plotting import build_pr_curve_figure
+
+    figure = build_pr_curve_figure({'x': [(.005, 1, .25), (.02, .8, .5), (.1, .3, 1)]},
+                                   detector_names={'x': 'Test detector'})
+    axis = figure.axes[0]
+    line = next(line for line in axis.lines if line.get_gid() == 'pr-x')
+    assert list(line.get_xdata()) == [.25, .5, 1]
+    assert list(line.get_ydata()) == [1, .8, .3]
+    assert 'Test detector: 0.500' in line.get_label()
+    assert 'no extrapolation' in figure.texts[0].get_text()
+    figure.clear()
+
+
+def test_pr_plot_without_anomaly_labels_explains_missing_curves():
+    from outlierlab.core.plotting import build_pr_curve_figure
+
+    figure = build_pr_curve_figure({})
+    assert not figure.axes[0].lines
+    assert 'PR curves unavailable' in figure.axes[0].texts[0].get_text()
+    figure.clear()

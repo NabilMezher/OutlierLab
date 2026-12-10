@@ -11,19 +11,21 @@ from tkinter import ttk
 from typing import Any
 
 import customtkinter as ctk
+import numpy as np
 
 from outlierlab.core.detectors.base import RunResult
 from outlierlab.core.events import Event
-from outlierlab.core.metrics import Score, score
+from outlierlab.core.metrics import PRSummary, Score, _score_fingerprint, pr_summary, score
 
 COLUMNS = (
     ("name", "Detector", 155), ("family", "Type", 80), ("status", "Status", 100),
     ("found_events", "Found", 65), ("missed_events", "Missed", 65),
     ("false_alarms", "False alarms", 95), ("precision", "Precision", 80),
     ("recall", "Recall", 75), ("f1", "F1", 75),
+    ("pr_auc", "PR-AUC (sweep)", 125),
     ("mean_delay", "Delay (samples)", 115), ("runtime", "Runtime (s)", 100),
 )
-HIGHER_IS_BETTER = {"found_events", "precision", "recall", "f1"}
+HIGHER_IS_BETTER = {"found_events", "precision", "recall", "f1", "pr_auc"}
 LOWER_IS_BETTER = {"missed_events", "false_alarms", "mean_delay", "runtime"}
 
 
@@ -37,8 +39,11 @@ class _Row:
     event_count: int
     metrics: Score | None = None
     error: str = ""
+    pr: PRSummary = PRSummary()
 
     def value(self, column: str) -> str | int | float | None:
+        if column == "pr_auc":
+            return self.pr.auc
         if column in ("name", "family", "status", "runtime"):
             return getattr(self, column)
         return getattr(self.metrics, column) if self.metrics is not None else None
@@ -65,7 +70,8 @@ def _prepare_rows(
                     raise ValueError("Event or alarm positions are outside the loaded signal")
         except (TypeError, ValueError) as exc:
             status, error, metrics = "invalid", str(exc), None
-        rows.append(_Row(key, result.detector_name, result.family, status, runtime, event_count, metrics, error))
+        summary = pr_summary(result, events, tolerance, n_rows=n_rows) if metrics is not None else PRSummary()
+        rows.append(_Row(key, result.detector_name, result.family, status, runtime, event_count, metrics, error, summary))
     return rows
 
 
@@ -169,7 +175,8 @@ class ScoresTab(ctk.CTkFrame):
             id(state.data), state.value_col, len(state.data) if state.data is not None else 0,
             state.tolerance, tuple((e.start, e.end, e.kind, e.ref) for e in state.events),
             tuple((key, r.detector_name, r.family, r.status, r.runtime_s, r.error,
-                   tuple(tuple(interval) for interval in r.alarms)) for key, r in state.results.items()),
+                   tuple(tuple(interval) for interval in r.alarms),
+                   _score_fingerprint(r.scores)) for key, r in state.results.items()),
         )
 
     def _queue_latest(self, request: tuple | None) -> None:
@@ -211,7 +218,9 @@ class ScoresTab(ctk.CTkFrame):
         self.summary_label.configure(text=f"Calculating scores with tolerance {state.tolerance} samples...")
         self._queue_latest((
             self._revision,
-            {key: replace(result, alarms=list(result.alarms), scores=None) for key, result in state.results.items()},
+            {key: replace(result, alarms=list(result.alarms),
+                          scores=None if result.scores is None else np.array(result.scores, copy=True))
+             for key, result in state.results.items()},
             [replace(event) for event in state.events], state.tolerance, len(state.data),
         ))
 
@@ -242,6 +251,7 @@ class ScoresTab(ctk.CTkFrame):
             missing = sorted({row.family for row in rows if row.metrics is not None and not row.event_count})
             if missing:
                 message += f" No ground truth for {', '.join(missing)}: quality values are provisional and not marked best."
+            message += " PR-AUC covers only the recall range measured by the contamination sweep."
             self.summary_label.configure(text=message)
         if not self._closed:
             self._poll_id = self.after(50, self._poll)
@@ -264,7 +274,7 @@ class ScoresTab(ctk.CTkFrame):
                 value = row.value(column)
                 if value is None:
                     text = "--"
-                elif column in ("precision", "recall", "f1", "mean_delay", "runtime"):
+                elif column in ("precision", "recall", "f1", "pr_auc", "mean_delay", "runtime"):
                     text = f"{value:.3f}"
                 else:
                     text = str(value).replace("_", " ") if column == "status" else str(value)
@@ -285,6 +295,13 @@ class ScoresTab(ctk.CTkFrame):
         detail = row.error or f"{row.name}: evaluated against {row.event_count} marked {row.family} events."
         if row.metrics is not None and row.metrics.mean_delay is None:
             detail += " Mean delay is unavailable because no event matched."
+        if row.pr.auc is None:
+            detail += f" PR-AUC unavailable: {row.pr.reason or 'run was not scored'}."
+        else:
+            recalls = [point[2] for point in row.pr.points]
+            detail += (f" PR-AUC uses {len(recalls)} contamination levels over recall "
+                       f"{min(recalls):.3f}–{max(recalls):.3f}, without extrapolation. "
+                       "A constant recall gives zero area, even at perfect precision.")
         self.detail_label.configure(text=detail)
 
     def destroy(self) -> None:

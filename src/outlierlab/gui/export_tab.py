@@ -15,6 +15,7 @@ from typing import Any
 import customtkinter as ctk
 
 from outlierlab.core.state import ComparatorState
+from outlierlab.core.metrics import _score_fingerprint
 from outlierlab.io.export import build_report, export_session, reproduction_script
 
 EXPORT_OPTIONS = (
@@ -22,6 +23,7 @@ EXPORT_OPTIONS = (
     ("include_environment", "Environment details", "environment.txt"),
     ("include_pip_freeze", "pip freeze", "pip_freeze.txt"),
     ("include_plot", "Comparison plot (PNG)", "comparison.png"),
+    ("include_pr_plot", "PR curves (PNG)", "pr_curves.png"),
 )
 PREVIEW_LIMIT = 30_000
 
@@ -138,7 +140,7 @@ class ExportTab(ctk.CTkFrame):
             tuple((e.start, e.end, e.kind, e.note, e.ref) for e in state.events),
             tuple((d.key, d.name, d.enabled, repr(d.params)) for d in state.detectors),
             tuple((key, id(r), r.detector_name, r.family, r.status, r.runtime_s, r.error,
-                   tuple(tuple(interval) for interval in r.alarms), id(r.scores), r.threshold)
+                  tuple(tuple(interval) for interval in r.alarms), _score_fingerprint(r.scores), r.threshold)
                   for key, r in state.results.items()),
         )
 
@@ -231,10 +233,15 @@ class ExportTab(ctk.CTkFrame):
             f"Destination: {self.destination_entry.get().strip() or '(choose a folder)'}\n\nFiles:\n"
         )
         text += "".join(f"  {name}\n" for name in _manifest(self._selected_options()))
-        text += "\nScores (precision / recall / F1):\n"
+        text += "\nScores (precision / recall / F1; sampled PR-AUC):\n"
         for key, metrics in report["scores"].items():
-            text += (f"  {key}: {metrics['precision']:.3f} / {metrics['recall']:.3f} / {metrics['f1']:.3f}\n"
-                     if metrics is not None else f"  {key}: unscored\n")
+            if metrics is not None:
+                area = report["pr_auc"][key]
+                area_text = "unavailable" if area is None else f"{area:.3f}"
+                text += (f"  {key}: {metrics['precision']:.3f} / {metrics['recall']:.3f} / "
+                         f"{metrics['f1']:.3f}; PR-AUC {area_text}\n")
+            else:
+                text += f"  {key}: unscored\n"
         text += "\nThe bundle includes the analysis signal; the original CSV is not required for reproduction.\n"
         if not report["results"]:
             text += "No detector runs are present. This export saves data and settings only.\n"

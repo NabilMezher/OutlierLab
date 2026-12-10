@@ -7,9 +7,14 @@ Only events of the detector's family contribute to its recall denominator.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
-from numbers import Integral
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+import hashlib
+import math
+from numbers import Integral, Real
 from typing import Sequence
+
+import numpy as np
 
 from outlierlab.core.detectors.base import RunResult
 from outlierlab.core.events import Event
@@ -35,6 +40,133 @@ class Score:
     recall: float
     f1: float
     mean_delay: float | None
+
+
+PRPoint = tuple[float, float, float]  # contamination, precision, recall
+PR_AUC_RULE = "trapezoid_observed_recall_max_precision_at_ties"
+
+
+@dataclass(frozen=True)
+class PRSummary:
+    """Measured sweep points and area; unavailable metrics are never zero-filled."""
+
+    points: tuple[PRPoint, ...] = ()
+    auc: float | None = None
+    reason: str = ""
+
+
+def _score_fingerprint(scores) -> tuple | None:
+    """Detect replaced or in-place edited score arrays in GUI snapshot caches."""
+    if scores is None:
+        return None
+    try:
+        array = np.asarray(scores, dtype=float)
+        return array.shape, hashlib.sha256(array.tobytes()).digest()
+    except (TypeError, ValueError):
+        return (repr(scores),)
+
+
+def _unit_number(value, name: str, *, open_interval: bool = False) -> float:
+    if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+        raise ValueError(f"{name} must be finite and numeric")
+    if not (0 < value < 1 if open_interval else 0 <= value <= 1):
+        raise ValueError(f"{name} must be within {'(0, 1)' if open_interval else '[0, 1]'}")
+    return float(value)
+
+
+def pr_curve(
+    result: RunResult, events: Sequence[Event], tolerance: int,
+    sweep: Mapping[float, Sequence[tuple[int, int]]],
+) -> list[PRPoint]:
+    """Score each supplied anomaly-alarm sweep using the same event matching.
+
+    Return (contamination, precision, recall) triples ordered by contamination.
+    No fitting or pointwise classification is performed. Anomaly annotations
+    are required; a run with no relevant labels cannot establish PR quality.
+    """
+    if result.family != "anomaly" or result.status != "done":
+        raise ValueError("PR curves require a completed anomaly detector")
+    score(result, events, tolerance)  # Validate even an empty sweep.
+    if not any(event.kind == "anomaly" for event in events):
+        raise ValueError("PR curves require marked anomaly events")
+    points = []
+    for level, alarms in sweep.items():
+        contamination = _unit_number(level, "contamination", open_interval=True)
+        metrics = score(replace(result, alarms=list(alarms)), events, tolerance)
+        points.append((contamination, metrics.precision, metrics.recall))
+    return sorted(points)
+
+
+def _pr_coordinates(points: Sequence[PRPoint]) -> list[tuple[float, float]]:
+    """Use the highest measured precision at each distinct recall value."""
+    by_recall: dict[float, float] = {}
+    for contamination, precision, recall in points:
+        _unit_number(contamination, "contamination", open_interval=True)
+        precision = _unit_number(precision, "precision")
+        recall = _unit_number(recall, "recall")
+        by_recall[recall] = max(precision, by_recall.get(recall, 0.0))
+    return sorted(by_recall.items())
+
+
+def pr_auc(points: Sequence[PRPoint]) -> float:
+    """Trapezoidal PR area over the observed recall range only.
+
+    Sort by recall, retaining maximum precision at duplicate recall values.
+    Sum (r2-r1)*(p1+p2)/2; do not extrapolate endpoints or normalize by recall
+    span. Fewer than two distinct recall values give zero area, even when
+    all measured points have perfect precision and recall. This sampled
+    event-level area is neither average precision nor VUS-PR, and depends
+    on the chosen sweep levels, labels, and matching tolerance.
+    """
+    coordinates = _pr_coordinates(points)
+    return float(sum(
+        (r2 - r1) * (p1 + p2) / 2
+        for (r1, p1), (r2, p2) in zip(coordinates, coordinates[1:])
+    ))
+
+
+def pr_summary(
+    result: RunResult, events: Sequence[Event], tolerance: int = 6,
+    *, n_rows: int | None = None, levels: Sequence[float] | None = None,
+) -> PRSummary:
+    """Summarize the default PyOD sweep without refitting; explain missing data."""
+    if result.status != "done":
+        return PRSummary(reason="Run did not complete")
+    if result.family != "anomaly":
+        return PRSummary(reason="PR-AUC applies to anomaly detectors only")
+    if result.scores is None:
+        return PRSummary(reason="Per-sample anomaly scores are unavailable")
+    if not any(event.kind == "anomaly" for event in events):
+        return PRSummary(reason="No marked anomaly events")
+    try:
+        values = np.asarray(result.scores, dtype=float)
+        if values.ndim != 1 or len(values) == 0 or not np.isfinite(values).all():
+            raise ValueError("PR-AUC requires a non-empty finite 1-D score array")
+        if n_rows is not None and len(values) != n_rows:
+            raise ValueError("Per-sample scores must match the loaded signal length")
+        if any(event.end >= len(values) for event in events):
+            raise ValueError("Events must lie within the per-sample scores")
+        from outlierlab.core.detectors.outlier import SWEEP_LEVELS, sweep_alarms
+
+        sweep = sweep_alarms(values, list(SWEEP_LEVELS if levels is None else levels))
+        if not sweep:
+            raise ValueError("At least one contamination level is required")
+        points = pr_curve(result, events, tolerance, sweep)
+        return PRSummary(tuple(points), pr_auc(points))
+    except (TypeError, ValueError) as exc:
+        return PRSummary(reason=str(exc))
+
+
+def pr_evaluation_settings() -> dict:
+    """Capture the current sweep and integration rule for exported reports."""
+    from outlierlab.core.detectors.outlier import SWEEP_LEVELS
+
+    return {
+        "contamination_levels": list(SWEEP_LEVELS),
+        "area_rule": PR_AUC_RULE,
+        "threshold_rule": "score > quantile(scores, 1 - contamination)",
+        "unit": "one-to-one anomaly events",
+    }
 
 
 def _validate_interval(start: int, end: int) -> None:

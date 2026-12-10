@@ -101,12 +101,19 @@ One row per detector, with these columns:
 | Precision | share of alarms that were real | higher |
 | Recall | share of events that were found | higher |
 | F1 | balance of precision and recall | higher |
+| PR-AUC (sweep) | PR area across the tested contamination levels, over their measured recall range | inspect points and recall range; higher area can be preferable |
 | Delay (samples) | how late it caught events, on average | lower |
 | Runtime (s) | how long it took | lower |
 
 - Click a heading to sort. The best value in each column is marked with *, compared within the same detector type.
 - Select a row for details, including why a run failed, timed out or was cancelled.
 - **Adjust tolerance in Compare** takes you back to change the tolerance. The scores update automatically.
+
+For anomaly detectors, PR-AUC reuses the saved scores at seven contamination
+levels without running the detector again. Select a row to inspect the
+measured recall range. It is blank for changepoint detectors, missing anomaly
+labels, or unavailable scores. Constant recall gives zero area, even with
+perfect precision; see the [scoring conventions](scores.md#contamination-sweep-and-pr-auc).
 
 ## 7. Export
 
@@ -120,10 +127,11 @@ Save the whole session so someone else can check it.
    - `environment.txt`: Python, OS and package versions
    - `pip_freeze.txt`: the exact packages installed
    - `comparison.png`: the Compare plot
+   - `pr_curves.png`: the sampled event precision-recall curves
 3. Click **Choose folder…** and pick a new or empty folder. Existing files are never overwritten.
 4. Click **Export session**.
 
-To check the result later, open a terminal in that folder and run `python reproduce_run.py`. It reports whether the scores match.
+To check the result later, open a terminal in that folder and run `python reproduce_run.py`. It reports whether the scores, saved PR curves and sampled PR-AUC match.
 
 ## Settings (⚙)
 
