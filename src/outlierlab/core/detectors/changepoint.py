@@ -14,13 +14,21 @@ from outlierlab.core.registry import default_params
 
 
 def _prepare_signal(series: pd.Series) -> np.ndarray:
-    """Convert a pandas Series to a clean 1-D float array."""
+    """Convert a pandas Series to a clean, z-scored 1-D float array."""
     x = series.to_numpy(dtype=float)
     if x.ndim != 1 or len(x) == 0:
         raise ValueError("Series must be a non-empty 1-D array")
     if np.isnan(x).any():
         raise ValueError("Series contains NaN values; clean missing data before running detectors")
-    return x
+    std = float(x.std())
+    return (x - x.mean()) / std if std > 0 else x - x.mean()
+
+
+def _resolve_pen(params: dict[str, Any], n: int) -> float:
+    """Resolve penalty: BIC (2 * log(n) on z-scored data) in auto mode, or manual slider."""
+    if params.get("pen_mode", "auto (BIC)") == "auto (BIC)":
+        return float(2.0 * np.log(max(n, 2)))
+    return float(params["pen"])
 
 
 def _bkps_to_alarms(bkps: list[int], length: int) -> list[AlarmInterval]:
@@ -43,6 +51,8 @@ class _BaseRupturesDetector(Detector):
         **params: Any,
     ) -> RunResult:
         merged = {**default_params(self.key), **params}
+        if "pen" in params and "pen_mode" not in params and "pen_mode" in merged:
+            merged["pen_mode"] = "manual"
         x = _prepare_signal(series)
         t0 = time.perf_counter()
         bkps = self._predict_bkps(x, merged)
@@ -67,7 +77,7 @@ class PeltDetector(_BaseRupturesDetector):
             min_size=int(params["min_size"]),
             jump=int(params["jump"]),
         ).fit(x)
-        return algo.predict(pen=float(params["pen"]))
+        return algo.predict(pen=_resolve_pen(params, len(x)))
 
 
 class BinsegDetector(_BaseRupturesDetector):
@@ -153,7 +163,7 @@ class KernelCPDDetector(_BaseRupturesDetector):
 
     def _predict_bkps(self, x: np.ndarray, params: dict[str, Any]) -> list[int]:
         return _kernel_bkps(
-            x, str(params["kernel"]), int(params["min_size"]), float(params["pen"]),
+            x, str(params["kernel"]), int(params["min_size"]), _resolve_pen(params, len(x)),
         )
 
 
