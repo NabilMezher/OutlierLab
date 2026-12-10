@@ -51,7 +51,8 @@ DETECTOR_REGISTRY: dict[str, DetectorMeta] = {
         description="Finds the best set of change points for a given penalty. Exact and fast.",
         params=(
             ParamSpec("model", "Cost model", "choice", "rbf", "l2: mean shifts; rbf: mean or spread shifts.", choices=("l2", "l1", "rbf")),
-            ParamSpec("pen", "Penalty", "int", 10, "Higher penalty produces fewer change points.", min_val=1, max_val=60, step=1),
+            ParamSpec("pen_mode", "Penalty mode", "choice", "auto (BIC)", "auto (BIC) uses 2*log(n) on the standardised series; manual uses the slider.", choices=("auto (BIC)", "manual")),
+            ParamSpec("pen", "Penalty", "int", 10, "Used in manual mode. Higher penalty produces fewer change points.", min_val=1, max_val=60, step=1),
             ParamSpec("min_size", "Min segment length", "int", 2, "Shortest stretch between two changes, in samples.", min_val=1, max_val=50, step=1),
             ParamSpec("jump", "Jump", "int", 5, "Only every n-th sample can be a change point.", min_val=1, max_val=20, step=1),
         ),
@@ -67,7 +68,7 @@ DETECTOR_REGISTRY: dict[str, DetectorMeta] = {
         description="Splits the series at the strongest change, then repeats inside each half.",
         params=(
             ParamSpec("model", "Cost model", "choice", "l2", "What counts as a change.", choices=("l2", "l1", "rbf")),
-            ParamSpec("n_bkps", "Number of changes", "int", 4, "Stop after this many change points.", min_val=1, max_val=10, step=1),
+            ParamSpec("n_bkps", "Number of changes", "int", 4, "Fixed count; raise if the series has more changes.", min_val=1, max_val=20, step=1),
             ParamSpec("min_size", "Min segment length", "int", 2, "In samples.", min_val=1, max_val=50, step=1),
             ParamSpec("jump", "Jump", "int", 5, "Only every n-th sample can be a change point.", min_val=1, max_val=20, step=1),
         ),
@@ -83,7 +84,7 @@ DETECTOR_REGISTRY: dict[str, DetectorMeta] = {
         description="Starts with many small segments and merges the most similar neighbours.",
         params=(
             ParamSpec("model", "Cost model", "choice", "l2", "What counts as a change.", choices=("l2", "l1", "rbf")),
-            ParamSpec("n_bkps", "Number of changes", "int", 4, "Stop when this many remain.", min_val=1, max_val=10, step=1),
+            ParamSpec("n_bkps", "Number of changes", "int", 4, "Fixed count; raise if the series has more changes.", min_val=1, max_val=20, step=1),
             ParamSpec("min_size", "Min segment length", "int", 2, "In samples.", min_val=1, max_val=50, step=1),
             ParamSpec("jump", "Jump", "int", 5, "Only every n-th sample can be a change point.", min_val=1, max_val=20, step=1),
         ),
@@ -100,7 +101,7 @@ DETECTOR_REGISTRY: dict[str, DetectorMeta] = {
         params=(
             ParamSpec("width", "Window width", "int", 40, "Samples on each side. Wide windows ignore short spikes.", min_val=10, max_val=200, step=2),
             ParamSpec("model", "Cost model", "choice", "l2", "What counts as a change.", choices=("l2", "l1", "rbf")),
-            ParamSpec("n_bkps", "Number of changes", "int", 4, "Keep the strongest n.", min_val=1, max_val=10, step=1),
+            ParamSpec("n_bkps", "Number of changes", "int", 4, "Fixed count; raise if the series has more changes.", min_val=1, max_val=20, step=1),
             ParamSpec("jump", "Jump", "int", 5, "Only every n-th sample can be a change point.", min_val=1, max_val=20, step=1),
         ),
     ),
@@ -115,7 +116,8 @@ DETECTOR_REGISTRY: dict[str, DetectorMeta] = {
         description="Like PELT, with a kernel that can detect changes in distribution shape.",
         params=(
             ParamSpec("kernel", "Kernel", "choice", "rbf", "rbf is a safe default.", choices=("linear", "rbf", "cosine")),
-            ParamSpec("pen", "Penalty", "int", 12, "Higher penalty produces fewer change points.", min_val=1, max_val=60, step=1),
+            ParamSpec("pen_mode", "Penalty mode", "choice", "auto (BIC)", "auto (BIC) uses 2*log(n) on the standardised series; manual uses the slider.", choices=("auto (BIC)", "manual")),
+            ParamSpec("pen", "Penalty", "int", 12, "Used in manual mode. Higher penalty produces fewer change points.", min_val=1, max_val=60, step=1),
             ParamSpec("min_size", "Min segment length", "int", 2, "In samples.", min_val=1, max_val=50, step=1),
         ),
     ),

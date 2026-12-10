@@ -55,3 +55,24 @@ def test_kernel_fallback_matches_kernelcpd(kernel, monkeypatch):
     assert fallback[-1] == len(x)
     if expected is not None:
         assert fallback == [int(b) for b in expected]
+
+
+def test_pelt_is_scale_invariant():
+    series = _step_series()
+    r1 = PeltDetector().fit_detect(series, model="l2")
+    r2 = PeltDetector().fit_detect(series * 10_000.0, model="l2")
+    assert r1.alarms == r2.alarms
+
+
+def test_auto_bic_penalty_equals_two_log_n():
+    from outlierlab.core.detectors.changepoint import _resolve_pen
+
+    assert _resolve_pen({"pen_mode": "auto (BIC)", "pen": 10}, 500) == pytest.approx(2.0 * np.log(500))
+    assert _resolve_pen({"pen_mode": "manual", "pen": 25}, 500) == pytest.approx(25.0)
+
+
+def test_changepoint_handles_constant_series():
+    series = pd.Series(np.full(100, 42.0))
+    res = PeltDetector().fit_detect(series, model="l2")
+    assert res.status == "done"
+    assert res.alarms == []
