@@ -50,6 +50,32 @@ def _labels_to_alarms(labels: np.ndarray, max_gap: int = 1) -> list[AlarmInterva
     return [(start, end) for start, end in alarms]
 
 
+SWEEP_LEVELS: tuple[float, ...] = (0.005, 0.01, 0.02, 0.03, 0.05, 0.075, 0.10)
+
+
+def sweep_alarms(
+    scores: np.ndarray,
+    levels: tuple[float, ...] | list[float] = SWEEP_LEVELS,
+) -> dict[float, list[AlarmInterval]]:
+    """Convert one fitted run's per-sample scores into alarm intervals at each contamination level.
+
+    Returns a mapping ``{contamination: [(start, end), ...]}`` using the
+    ``(1 - c)`` score quantile and ``scores > threshold`` (matching PyOD's
+    ``threshold_`` and ``labels_`` convention) without refitting the detector.
+    """
+    arr = np.asarray(scores, dtype=float)
+    if arr.ndim != 1 or len(arr) == 0:
+        raise ValueError("scores must be a non-empty 1-D array")
+    out: dict[float, list[AlarmInterval]] = {}
+    for c in levels:
+        c_val = float(c)
+        if not 0.0 < c_val < 1.0:
+            raise ValueError(f"contamination level must be in (0, 1), got {c_val}")
+        threshold = float(np.quantile(arr, 1.0 - c_val))
+        out[c_val] = _labels_to_alarms((arr > threshold).astype(int))
+    return out
+
+
 class _BasePyODDetector(Detector):
     family = "anomaly"
     uses_seed = False

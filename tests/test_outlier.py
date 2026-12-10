@@ -51,3 +51,14 @@ def test_build_windows_validation():
         build_windows(pd.Series([1.0, 2.0, 3.0]), window=0)
     with pytest.raises(ValueError, match="NaN"):
         build_windows(pd.Series([1.0, np.nan, 3.0]), window=3)
+
+@pytest.mark.parametrize("key", list(ANOMALY_DETECTORS))
+def test_sweep_alarms_reproduces_fitted_alarms(key: str):
+    from outlierlab.core.detectors.outlier import SWEEP_LEVELS, sweep_alarms
+
+    series = _spike_series()
+    res = ANOMALY_DETECTORS[key]().fit_detect(series, seed=42, contamination=0.02)
+    sweep = sweep_alarms(res.scores)
+
+    assert tuple(sweep.keys()) == SWEEP_LEVELS
+    assert sweep[0.02] == res.alarms
