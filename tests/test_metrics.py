@@ -70,6 +70,39 @@ def test_matching_reassigns_an_alarm_to_avoid_a_greedy_miss():
     assert score(result, events, 0).f1 == 1.0
 
 
+def test_three_event_four_alarm_worked_example_reassigns_greedy_choice():
+    # This is the paper's worked example, also explained in docs/metrics.md.
+    # E0 can use A0 or A1; E1 can only use A0; E2 can only use A2.
+    # A first-eligible greedy pass gives A0 to E0, losing the E1 hit.
+    result = run([(0, 20), (12, 12), (31, 31), (90, 90)])
+    events = [Event(10, 10), Event(20, 20), Event(30, 30)]
+    tolerance = 2
+
+    # Independent first-eligible baseline demonstrates the greedy failure.
+    used = set()
+    for event in events:
+        for index, (start, end) in enumerate(result.alarms):
+            if index not in used and start <= event.end + tolerance and end >= event.start - tolerance:
+                used.add(index)
+                break
+    assert used == {0, 2}
+
+    # The augmenting path reassigns A0 to E1 and A1 to E0, retaining all hits.
+    assert match_alarms(result, events, tolerance) == [
+        AlarmMatch(alarm_index=1, event_index=0, delay=2),
+        AlarmMatch(alarm_index=0, event_index=1, delay=0),
+        AlarmMatch(alarm_index=2, event_index=2, delay=1),
+    ]
+    actual = score(result, events, tolerance)
+    assert actual.found_events == 3
+    assert actual.missed_events == 0
+    assert actual.false_alarms == 1  # A3 remains unmatched.
+    assert actual.precision == pytest.approx(3 / 4)
+    assert actual.recall == 1
+    assert actual.f1 == pytest.approx(6 / 7)
+    assert actual.mean_delay == 1
+
+
 def test_matches_retain_original_indices_for_unsorted_inputs():
     result = run([(32, 32), (11, 11)])
     events = [Event(30, 30), Event(10, 10)]

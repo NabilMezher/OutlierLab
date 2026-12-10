@@ -28,6 +28,13 @@ both sides. A `change` run is compared only with `change` events; an `anomaly`
 run is compared only with `anomaly` events. Annotations of the other type do
 not contribute to the recall denominator.
 
+Matching uses a **breadth-first augmenting-path algorithm for maximum bipartite
+matching**, a breadth-first variant of Kuhn's method. It builds a bipartite
+graph with events on one side and alarms on the other; eligible pairs form
+the edges. It processes one event at a time and searches for an alternating
+path to an unused alarm, reassigning earlier pairs if necessary. It does not
+use Hopcroft-Karp's layered, batched augmentation.
+
 Matching maximizes the number of one-to-one pairs. Each event counts at most
 once, each alarm counts at most once, and duplicate alarms left unmatched
 count as false alarms. A broad alarm spanning several events can claim only
@@ -36,6 +43,50 @@ start/end order give deterministic results, with original list indices as
 tie breakers. The algorithm does not optimize delay separately. Returned
 `AlarmMatch` indices always refer to the original input lists, so plotting
 can distinguish matched alarms from false alarms.
+
+## Worked example with three events and four alarms
+
+Use anomaly events E0 = [10, 10], E1 = [20, 20], E2 = [30, 30], with
+tolerance 2. All identifiers below are the original zero-based list indices.
+
+| Alarm | Inclusive interval | Eligible events |
+| --- | --- | --- |
+| A0 | [0, 20] | E0, E1 |
+| A1 | [12, 12] | E0 |
+| A2 | [31, 31] | E2 |
+| A3 | [90, 90] | None |
+
+A first-eligible greedy pass assigns A0 to E0, leaving no alarm for E1, and
+then assigns A2 to E2: only two events are found. The augmenting-path method
+initially makes the same choice for E0. While processing E1, its breadth-first
+search follows E1 → A0 → E0 → A1. It moves A0 to E1 and assigns the unused A1
+to E0. E2 then receives A2, giving three matches. A3 remains a false alarm.
+
+| Event | Assigned alarm | Delay in samples |
+| --- | --- | ---: |
+| E0 | A1 | max(0, 12 - 10) = 2 |
+| E1 | A0 | max(0, 0 - 20) = 0 |
+| E2 | A2 | max(0, 31 - 30) = 1 |
+
+There are 3 found events, 0 missed events, and 1 false alarm. Precision is
+3/4, recall is 1, F1 is 6/7, and mean delay is (2 + 0 + 1)/3 = 1 sample.
+The zero for E1 follows the documented clipping rule for an alarm already
+active before its event; the matching does not minimize delay separately.
+
+The exact alarm/event pairs, delays, greedy baseline, and aggregate scores
+are checked by
+`test_three_event_four_alarm_worked_example_reassigns_greedy_choice` in
+[`tests/test_metrics.py`](../tests/test_metrics.py).
+
+Suggested sentence for manuscript Section 2.5:
+
+> Matching uses a breadth-first augmenting-path algorithm for maximum bipartite
+> matching (a breadth-first variant of Kuhn's method), allowing earlier pairs
+> to be reassigned to preserve the maximum hit count; a worked example with
+> three events and four alarms is included in the repository's metrics
+> documentation and tests.
+
+## Score definitions
 
 `Score` contains `found_events`, `missed_events`, `false_alarms`, `precision`,
 `recall`, `f1` and `mean_delay`. Precision divides matched pairs by the alarm

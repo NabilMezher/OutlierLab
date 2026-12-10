@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Name the breadth-first augmenting-path matching method and document a
+  three-event, four-alarm example showing why a greedy assignment can miss
+  an event. Test the exact pairs, delays, and aggregate scores.
+
 - Allow events to carry an optional reference row for detection delay. NAB
   windows can now use their labelled anomaly timestamp instead of the window
   start. Matching and other event scores are unchanged; old exports without
