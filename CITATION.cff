@@ -4,7 +4,7 @@ title: "OutlierLab"
 abstract: "Offline desktop tool for comparing time-series anomaly and changepoint detectors side by side."
 type: software
 version: 1.1.0
-doi: 10.5281/zenodo.24974271
+doi: 10.5281/zenodo.25083850
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/NabilMezher/OutlierLab"

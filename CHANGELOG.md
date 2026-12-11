@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 - 2026/12/11
+## 1.1.0 - 2026-12-11
 
 - Standardise every changepoint signal (z-score) before detection. PELT and
   KernelCPD gain a Penalty mode whose default, auto (BIC), uses 2·log(n);
