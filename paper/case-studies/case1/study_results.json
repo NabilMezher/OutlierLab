@@ -1,390 +1,132 @@
 [
   {
-    "key": "pelt",
-    "name": "PELT",
+    "detector": "pelt",
     "family": "change",
-    "status": "done",
-    "runtime_s": 0.026816917001269758,
-    "score": {
-      "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 7,
-      "precision": 0.125,
-      "recall": 1.0,
-      "f1": 0.2222222222222222,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        30,
-        30
-      ],
-      [
-        105,
-        105
-      ],
-      [
-        150,
-        150
-      ],
-      [
-        175,
-        175
-      ],
-      [
-        250,
-        250
-      ],
-      [
-        300,
-        300
-      ],
-      [
-        315,
-        315
-      ],
-      [
-        380,
-        380
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 2,
-        "event_index": 0,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 6,
+    "precision": 0.14285714285714285,
+    "recall": 0.5,
+    "f1": 0.22222222222222224,
+    "mean_delay": 0.0,
+    "runtime_s": 0.035593791981227696,
+    "pr_auc": null
   },
   {
-    "key": "binseg",
-    "name": "Binseg",
+    "detector": "binseg",
     "family": "change",
-    "status": "done",
-    "runtime_s": 0.004897249978967011,
-    "score": {
-      "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 3,
-      "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        150,
-        150
-      ],
-      [
-        250,
-        250
-      ],
-      [
-        300,
-        300
-      ],
-      [
-        315,
-        315
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 0,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.005696290987543762,
+    "pr_auc": null
   },
   {
-    "key": "bottomup",
-    "name": "Bottom-up",
+    "detector": "bottomup",
     "family": "change",
-    "status": "done",
-    "runtime_s": 0.0037147499970160425,
-    "score": {
-      "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 3,
-      "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        150,
-        150
-      ],
-      [
-        300,
-        300
-      ],
-      [
-        315,
-        315
-      ],
-      [
-        380,
-        380
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 0,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.004523249983321875,
+    "pr_auc": null
   },
   {
-    "key": "window",
-    "name": "Window",
+    "detector": "window",
     "family": "change",
-    "status": "done",
-    "runtime_s": 0.003238917008275166,
-    "score": {
-      "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 3,
-      "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        150,
-        150
-      ],
-      [
-        235,
-        235
-      ],
-      [
-        320,
-        320
-      ],
-      [
-        475,
-        475
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 0,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.002422249992378056,
+    "pr_auc": null
   },
   {
-    "key": "kernel",
-    "name": "KernelCPD",
+    "detector": "kernel",
     "family": "change",
-    "status": "done",
-    "runtime_s": 0.004650874994695187,
-    "score": {
-      "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 6,
-      "precision": 0.14285714285714285,
-      "recall": 1.0,
-      "f1": 0.25,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        26,
-        26
-      ],
-      [
-        104,
-        104
-      ],
-      [
-        150,
-        150
-      ],
-      [
-        253,
-        253
-      ],
-      [
-        300,
-        300
-      ],
-      [
-        313,
-        313
-      ],
-      [
-        382,
-        382
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 2,
-        "event_index": 0,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 6,
+    "precision": 0.14285714285714285,
+    "recall": 0.5,
+    "f1": 0.22222222222222224,
+    "mean_delay": 0.0,
+    "runtime_s": 0.003988749987911433,
+    "pr_auc": null
   },
   {
-    "key": "iforest",
-    "name": "IForest",
+    "detector": "iforest",
     "family": "anomaly",
-    "status": "done",
-    "runtime_s": 0.05914620799012482,
-    "score": {
-      "found_events": 1,
-      "missed_events": 2,
-      "false_alarms": 1,
-      "precision": 0.5,
-      "recall": 0.3333333333333333,
-      "f1": 0.4,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        300,
-        310
-      ],
-      [
-        312,
-        312
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 2,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 1,
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "f1": 0.4,
+    "mean_delay": 0.0,
+    "runtime_s": 0.08802379202097654,
+    "pr_auc": 0.3333333333333333
   },
   {
-    "key": "lof",
-    "name": "LOF",
+    "detector": "lof",
     "family": "anomaly",
-    "status": "done",
-    "runtime_s": 0.12097912500030361,
-    "score": {
-      "found_events": 1,
-      "missed_events": 2,
-      "false_alarms": 2,
-      "precision": 0.3333333333333333,
-      "recall": 0.3333333333333333,
-      "f1": 0.3333333333333333,
-      "mean_delay": 0.0
-    },
-    "alarms": [
-      [
-        289,
-        289
-      ],
-      [
-        291,
-        291
-      ],
-      [
-        298,
-        307
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 2,
-        "event_index": 2,
-        "delay": 0
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 2,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.09794612502446398,
+    "pr_auc": 0.6428571428571429
   },
   {
-    "key": "knn",
-    "name": "KNN",
+    "detector": "knn",
     "family": "anomaly",
-    "status": "done",
-    "runtime_s": 0.03509766602655873,
-    "score": {
-      "found_events": 1,
-      "missed_events": 2,
-      "false_alarms": 0,
-      "precision": 1.0,
-      "recall": 0.3333333333333333,
-      "f1": 0.5,
-      "mean_delay": 1.0
-    },
-    "alarms": [
-      [
-        301,
-        312
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 2,
-        "delay": 1
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5,
+    "mean_delay": 1.0,
+    "runtime_s": 0.001802625018171966,
+    "pr_auc": 0.5555555555555556
   },
   {
-    "key": "ecod",
-    "name": "ECOD",
+    "detector": "ecod",
     "family": "anomaly",
-    "status": "done",
-    "runtime_s": 0.24736604100326076,
-    "score": {
-      "found_events": 0,
-      "missed_events": 3,
-      "false_alarms": 2,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "mean_delay": null
-    },
-    "alarms": [
-      [
-        0,
-        0
-      ],
-      [
-        130,
-        140
-      ]
-    ],
-    "matches": []
+    "found_events": 0,
+    "missed_events": 3,
+    "false_alarms": 2,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.15401350002503023,
+    "pr_auc": 0.06666666666666667
   },
   {
-    "key": "ocsvm",
-    "name": "OCSVM",
+    "detector": "ocsvm",
     "family": "anomaly",
-    "status": "done",
-    "runtime_s": 0.011094207991845906,
-    "score": {
-      "found_events": 1,
-      "missed_events": 2,
-      "false_alarms": 0,
-      "precision": 1.0,
-      "recall": 0.3333333333333333,
-      "f1": 0.5,
-      "mean_delay": 1.0
-    },
-    "alarms": [
-      [
-        301,
-        312
-      ]
-    ],
-    "matches": [
-      {
-        "alarm_index": 0,
-        "event_index": 2,
-        "delay": 1
-      }
-    ]
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5,
+    "mean_delay": 1.0,
+    "runtime_s": 0.011680584051646292,
+    "pr_auc": 0.5555555555555556
   }
 ]

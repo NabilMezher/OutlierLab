@@ -1,23 +1,34 @@
 {
-  "date": "2026-12-04",
-  "code_commit": "c9c86137b6020681ab605d8e63fd79d0eab35265",
-  "outlierlab": "1.0.0",
-  "installation": "non-editable wheel built from pinned GitHub source; PyPI endpoint returned Not Found",
+  "date": "2026-12-11",
+  "outlierlab": "1.1.0",
+  "release_tag": "v1.1.0",
+  "code_commit": "1ad9560e55b04c210264e7fbcf7d36633e6cac29",
+  "installation": "PyPI outlierlab==1.1.0 in a clean non-editable virtual environment",
+  "wheel_sha256": "3deadf1efd8976787d9eae39d879f0c9b13ff4f93c516a4bb1ae7ea89ae4f09d",
   "hardware": "Apple M2, Mac14,2, 8 GiB RAM",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "python": "3.11.8",
+  "execution": "Headless public API using TaskRunner and export_session",
   "seed": 42,
   "tolerance_samples": 6,
-  "guard": "60-second wall-clock limit for each detector subprocess (includes import overhead); reported completed runtime is internal wrapper timing",
-  "runtime_definition": "ruptures fit/predict; PyOD model.fit only; excludes GUI, export and PyOD window preprocessing",
-  "nab_commit": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
-  "case3_overrides": {
-    "pelt": {
-      "model": "l2"
-    },
-    "kernel": {
-      "kernel": "linear"
-    }
+  "timeout_s": 60,
+  "parameters": "All ten registry defaults; no overrides",
+  "annotations": "Two change events: 150 and 400; three anomaly events: 222, 300\u2013312, 515; zero-based inclusive row positions",
+  "runtime_definition": "Wrapper timing: changepoint fit/predict; PyOD model.fit only; excludes GUI, export, import overhead and PyOD window preprocessing",
+  "pr_evaluation": {
+    "contamination_levels": [
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.075,
+      0.1
+    ],
+    "area_rule": "step_average_precision_from_recall_zero_max_precision_at_ties",
+    "threshold_rule": "score > quantile(scores, 1 - contamination)",
+    "unit": "one-to-one anomaly events"
   },
-  "override_reason": "Full 22695-point RBF costs use quadratic pairwise-distance and Gram arrays. On this 8 GiB machine, linear costs avoid this allocation while preserving every original row. These are exploratory runs, not default-RBF benchmark results."
+  "dataset_sha256": "6410af5855fa7c2256a49d08db8ef83bd440c2c07b20da24cd01e8fae1ca051f",
+  "installed_source_verification": "All 29 package Python source files match the v1.1.0 release checkout after normalizing line endings"
 }

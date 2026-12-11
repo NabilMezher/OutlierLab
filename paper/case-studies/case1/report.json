@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-04T12:37:44.551738+00:00",
+  "created_at": "2026-12-11T10:32:25.122780+00:00",
   "source_path": "pump_sensor_demo.csv",
   "settings": {
     "value_col": "bearing_temp_c",
@@ -1220,25 +1220,36 @@
       "start": 150,
       "end": 150,
       "kind": "change",
-      "note": ""
+      "note": "",
+      "ref": null
     },
     {
       "start": 222,
       "end": 222,
       "kind": "anomaly",
-      "note": ""
+      "note": "",
+      "ref": null
     },
     {
       "start": 300,
       "end": 312,
       "kind": "anomaly",
-      "note": ""
+      "note": "",
+      "ref": null
+    },
+    {
+      "start": 400,
+      "end": 400,
+      "kind": "change",
+      "note": "",
+      "ref": null
     },
     {
       "start": 515,
       "end": 515,
       "kind": "anomaly",
-      "note": ""
+      "note": "",
+      "ref": null
     }
   ],
   "detectors": [
@@ -1247,6 +1258,7 @@
       "name": "PELT",
       "params": {
         "model": "rbf",
+        "pen_mode": "auto (BIC)",
         "pen": 10,
         "min_size": 2,
         "jump": 5
@@ -1291,6 +1303,7 @@
       "name": "KernelCPD",
       "params": {
         "kernel": "rbf",
+        "pen_mode": "auto (BIC)",
         "pen": 12,
         "min_size": 2
       },
@@ -1367,12 +1380,8 @@
           150
         ],
         [
-          175,
-          175
-        ],
-        [
-          250,
-          250
+          255,
+          255
         ],
         [
           300,
@@ -1389,7 +1398,7 @@
       ],
       "scores": null,
       "threshold": null,
-      "runtime_s": 0.026816917001269758,
+      "runtime_s": 0.035593791981227696,
       "status": "done",
       "error": ""
     },
@@ -1417,7 +1426,7 @@
       ],
       "scores": null,
       "threshold": null,
-      "runtime_s": 0.004897249978967011,
+      "runtime_s": 0.005696290987543762,
       "status": "done",
       "error": ""
     },
@@ -1445,7 +1454,7 @@
       ],
       "scores": null,
       "threshold": null,
-      "runtime_s": 0.0037147499970160425,
+      "runtime_s": 0.004523249983321875,
       "status": "done",
       "error": ""
     },
@@ -1473,7 +1482,7 @@
       ],
       "scores": null,
       "threshold": null,
-      "runtime_s": 0.003238917008275166,
+      "runtime_s": 0.002422249992378056,
       "status": "done",
       "error": ""
     },
@@ -1513,7 +1522,7 @@
       ],
       "scores": null,
       "threshold": null,
-      "runtime_s": 0.004650874994695187,
+      "runtime_s": 0.003988749987911433,
       "status": "done",
       "error": ""
     },
@@ -2134,7 +2143,7 @@
         -0.2799031652998602
       ],
       "threshold": -4.8938175560564456e-17,
-      "runtime_s": 0.05914620799012482,
+      "runtime_s": 0.08802379202097654,
       "status": "done",
       "error": ""
     },
@@ -2759,7 +2768,7 @@
         1.566558442833408
       ],
       "threshold": 4.4586247800291074,
-      "runtime_s": 0.12097912500030361,
+      "runtime_s": 0.09794612502446398,
       "status": "done",
       "error": ""
     },
@@ -3376,7 +3385,7 @@
         1.8641823146319374
       ],
       "threshold": 8.181087069904668,
-      "runtime_s": 0.03509766602655873,
+      "runtime_s": 0.001802625018171966,
       "status": "done",
       "error": ""
     },
@@ -3997,7 +4006,7 @@
         24.76244568559809
       ],
       "threshold": 67.71839866814322,
-      "runtime_s": 0.24736604100326076,
+      "runtime_s": 0.15401350002503023,
       "status": "done",
       "error": ""
     },
@@ -4614,7 +4623,7 @@
         -8.197243200024758
       ],
       "threshold": 91.53564130983848,
-      "runtime_s": 0.011094207991845906,
+      "runtime_s": 0.011680584051646292,
       "status": "done",
       "error": ""
     }
@@ -4622,47 +4631,47 @@
   "scores": {
     "pelt": {
       "found_events": 1,
-      "missed_events": 0,
-      "false_alarms": 7,
-      "precision": 0.125,
-      "recall": 1.0,
-      "f1": 0.2222222222222222,
+      "missed_events": 1,
+      "false_alarms": 6,
+      "precision": 0.14285714285714285,
+      "recall": 0.5,
+      "f1": 0.22222222222222224,
       "mean_delay": 0.0
     },
     "binseg": {
       "found_events": 1,
-      "missed_events": 0,
+      "missed_events": 1,
       "false_alarms": 3,
       "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
+      "recall": 0.5,
+      "f1": 0.3333333333333333,
       "mean_delay": 0.0
     },
     "bottomup": {
       "found_events": 1,
-      "missed_events": 0,
+      "missed_events": 1,
       "false_alarms": 3,
       "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
+      "recall": 0.5,
+      "f1": 0.3333333333333333,
       "mean_delay": 0.0
     },
     "window": {
       "found_events": 1,
-      "missed_events": 0,
+      "missed_events": 1,
       "false_alarms": 3,
       "precision": 0.25,
-      "recall": 1.0,
-      "f1": 0.4,
+      "recall": 0.5,
+      "f1": 0.3333333333333333,
       "mean_delay": 0.0
     },
     "kernel": {
       "found_events": 1,
-      "missed_events": 0,
+      "missed_events": 1,
       "false_alarms": 6,
       "precision": 0.14285714285714285,
-      "recall": 1.0,
-      "f1": 0.25,
+      "recall": 0.5,
+      "f1": 0.22222222222222224,
       "mean_delay": 0.0
     },
     "iforest": {
@@ -4711,12 +4720,237 @@
       "mean_delay": 1.0
     }
   },
+  "pr_auc": {
+    "pelt": null,
+    "binseg": null,
+    "bottomup": null,
+    "window": null,
+    "kernel": null,
+    "iforest": 0.3333333333333333,
+    "lof": 0.6428571428571429,
+    "knn": 0.5555555555555556,
+    "ecod": 0.06666666666666667,
+    "ocsvm": 0.5555555555555556
+  },
+  "pr_curves": {
+    "pelt": null,
+    "binseg": null,
+    "bottomup": null,
+    "window": null,
+    "kernel": null,
+    "iforest": [
+      [
+        0.005,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      [
+        0.01,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.02,
+        0.5,
+        0.3333333333333333
+      ],
+      [
+        0.03,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.05,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.075,
+        0.25,
+        0.3333333333333333
+      ],
+      [
+        0.1,
+        0.25,
+        0.3333333333333333
+      ]
+    ],
+    "lof": [
+      [
+        0.005,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.01,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.02,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      [
+        0.03,
+        0.5,
+        0.3333333333333333
+      ],
+      [
+        0.05,
+        0.5,
+        0.6666666666666666
+      ],
+      [
+        0.075,
+        0.4,
+        0.6666666666666666
+      ],
+      [
+        0.1,
+        0.42857142857142855,
+        1.0
+      ]
+    ],
+    "knn": [
+      [
+        0.005,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.01,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.02,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.03,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.05,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.075,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      [
+        0.1,
+        0.6666666666666666,
+        0.6666666666666666
+      ]
+    ],
+    "ecod": [
+      [
+        0.005,
+        0.0,
+        0.0
+      ],
+      [
+        0.01,
+        0.0,
+        0.0
+      ],
+      [
+        0.02,
+        0.0,
+        0.0
+      ],
+      [
+        0.03,
+        0.0,
+        0.0
+      ],
+      [
+        0.05,
+        0.0,
+        0.0
+      ],
+      [
+        0.075,
+        0.2,
+        0.3333333333333333
+      ],
+      [
+        0.1,
+        0.2,
+        0.3333333333333333
+      ]
+    ],
+    "ocsvm": [
+      [
+        0.005,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      [
+        0.01,
+        0.5,
+        0.3333333333333333
+      ],
+      [
+        0.02,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.03,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.05,
+        1.0,
+        0.3333333333333333
+      ],
+      [
+        0.075,
+        0.25,
+        0.3333333333333333
+      ],
+      [
+        0.1,
+        0.6666666666666666,
+        0.6666666666666666
+      ]
+    ]
+  },
+  "pr_evaluation": {
+    "contamination_levels": [
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.075,
+      0.1
+    ],
+    "area_rule": "step_average_precision_from_recall_zero_max_precision_at_ties",
+    "threshold_rule": "score > quantile(scores, 1 - contamination)",
+    "unit": "one-to-one anomaly events"
+  },
+  "pr_unavailable": {
+    "pelt": "PR-AUC applies to anomaly detectors only",
+    "binseg": "PR-AUC applies to anomaly detectors only",
+    "bottomup": "PR-AUC applies to anomaly detectors only",
+    "window": "PR-AUC applies to anomaly detectors only",
+    "kernel": "PR-AUC applies to anomaly detectors only"
+  },
   "environment": {
     "python": "3.11.8",
-    "executable": "/tmp/outlierlab-paper/venv/bin/python",
+    "executable": "/tmp/outlierlab-case1-v110-venv/bin/python",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "packages": {
-      "outlierlab": "1.0.0",
+      "outlierlab": "1.1.0",
       "numpy": "2.4.6",
       "pandas": "3.1.2",
       "matplotlib": "3.11.2",
