@@ -101,7 +101,7 @@ One row per detector, with these columns:
 | Precision | share of alarms that were real | higher |
 | Recall | share of events that were found | higher |
 | F1 | balance of precision and recall | higher |
-| PR-AUC (sweep) | PR area across the tested contamination levels, over their measured recall range | inspect points and recall range; higher area can be preferable |
+| PR-AUC (sweep) | sampled average precision across the tested contamination levels | higher |
 | Delay (samples) | how late it caught events, on average | lower |
 | Runtime (s) | how long it took | lower |
 
@@ -112,8 +112,8 @@ One row per detector, with these columns:
 For anomaly detectors, PR-AUC reuses the saved scores at seven contamination
 levels without running the detector again. Select a row to inspect the
 measured recall range. It is blank for changepoint detectors, missing anomaly
-labels, or unavailable scores. Constant recall gives zero area, even with
-perfect precision; see the [scoring conventions](scores.md#contamination-sweep-and-pr-auc).
+labels, or unavailable scores. Finding every event with perfect precision
+gives 1.0; see the [scoring conventions](scores.md#contamination-sweep-and-pr-auc).
 
 ## 7. Export
 

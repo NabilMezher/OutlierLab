@@ -184,7 +184,7 @@ def build_pr_curve_figure(
     curves: Mapping[str, Sequence[tuple[float, float, float]]],
     *, detector_names: Mapping[str, str] | None = None,
 ) -> Figure:
-    """Plot measured event PR points and their documented trapezoidal area.
+    """Plot measured event PR points and their sampled average precision.
 
     Input triples are (contamination, precision, recall), typically taken
     directly from report.json's pr_curves. No detectors are fitted here.
@@ -216,7 +216,7 @@ def build_pr_curve_figure(
     else:
         axis.text(0.5, 0.5, "PR curves unavailable\nCompleted anomaly scores and marked anomaly events are required.",
                   transform=axis.transAxes, ha="center", va="center", wrap=True)
-    figure.text(0.5, 0.02, "Area covers measured recall only; no extrapolation. A constant recall gives zero area.",
+    figure.text(0.5, 0.02, "Area = sampled average precision: recall steps from 0 times precision; no extrapolation.",
                 ha="center", fontsize=9)
     figure.tight_layout(rect=(0, 0.05, 1, 1))
     return figure

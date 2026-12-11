@@ -145,19 +145,17 @@ contamination can merge alarm intervals, so event recall need not increase
 monotonically with contamination.
 
 `pr_auc(points)` sorts by recall, retaining the highest measured precision
-at each duplicate recall. For adjacent distinct points it sums
-`(recall2 - recall1) * (precision1 + precision2) / 2`. There is no synthetic
-endpoint, extrapolation, recall-span normalization or precision envelope
-across distinct recall values. The result is the area over the **observed
-recall range only**. Empty input or fewer than two distinct recall values
-give zero area; constant perfect precision/recall also has zero-width area.
-The numeric bounds are 0 to 1, but reaching only a narrow recall range can
-give a low value. Inspect the measured points and recall range together.
+at each duplicate recall, and sums `(recall_i - recall_{i-1}) * precision_i`
+starting from recall 0. This is the non-interpolated average-precision step
+rule (see the
+[scikit-learn documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)),
+applied to the sampled sweep points. A detector that finds every event with
+perfect precision at every level scores 1.0; empty input scores 0.0. Recall
+above the highest measured value adds nothing, so nothing is extrapolated.
 
-This is a finite-sweep, event-level PR area, not average precision or VUS-PR
-and not a fully threshold-free evaluation. Trapezoidal interpolation also
-differs from non-interpolated average precision; see the
-[scikit-learn metric documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
+This is a finite-sweep, event-level average precision, not VUS-PR and not a
+fully threshold-free evaluation: it depends on the sweep levels, annotations
+and tolerance. Inspect the measured points together with the area.
 
 `pr_summary` returns a `PRSummary` containing `.points`, `.auc` and `.reason`.
 It returns `auc=None` with a reason for changepoints, non-completed runs,

@@ -78,8 +78,9 @@ See [examples/README.md](https://github.com/NabilMezher/OutlierLab/blob/main/exa
 The **PR-AUC (sweep)** column in Scores summarizes event matching across
 contamination levels 0.005–0.10. Export records the measured points and can
 save `pr_curves.png` beside the session report. The reproduction script
-verifies the saved curves and areas. The area covers measured recall only;
-it is not average precision or VUS-PR. See the
+verifies the saved curves and areas. The area is the sampled average
+precision over the sweep (1.0 = every event found with no false alarms); it
+is not VUS-PR. See the
 [precise scoring conventions](docs/metrics.md#precision-recall-curves-and-sampled-area).
 
 ![Illustrative pump-data PR curves](docs/images/pr-curves-example.png)
