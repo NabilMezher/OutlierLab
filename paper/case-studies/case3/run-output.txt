@@ -1,0 +1,153 @@
+Running PELT (1 of 10)
+PELT: done in 3.59 s
+Running Binseg (2 of 10)
+Binseg: done in 0.48 s
+Running Bottom-up (3 of 10)
+Bottom-up: done in 0.16 s
+Running Window (4 of 10)
+Window: done in 0.08 s
+Running KernelCPD (5 of 10)
+KernelCPD: done in 0.08 s
+Running IForest (6 of 10)
+IForest: done in 0.16 s
+Running LOF (7 of 10)
+LOF: done in 0.36 s
+Running KNN (8 of 10)
+KNN: done in 0.23 s
+Running ECOD (9 of 10)
+ECOD: done in 0.40 s
+Running OCSVM (10 of 10)
+OCSVM: done in 17.13 s
+Finished 10 detector(s).
+[
+  {
+    "detector": "pelt",
+    "family": "change",
+    "found_events": 0,
+    "missed_events": 0,
+    "false_alarms": 80,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 3.5896760409814306,
+    "pr_auc": null
+  },
+  {
+    "detector": "binseg",
+    "family": "change",
+    "found_events": 0,
+    "missed_events": 0,
+    "false_alarms": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.479282833985053,
+    "pr_auc": null
+  },
+  {
+    "detector": "bottomup",
+    "family": "change",
+    "found_events": 0,
+    "missed_events": 0,
+    "false_alarms": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.15757379203569144,
+    "pr_auc": null
+  },
+  {
+    "detector": "window",
+    "family": "change",
+    "found_events": 0,
+    "missed_events": 0,
+    "false_alarms": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.08131541701732203,
+    "pr_auc": null
+  },
+  {
+    "detector": "kernel",
+    "family": "change",
+    "found_events": 0,
+    "missed_events": 0,
+    "false_alarms": 79,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.07530804199632257,
+    "pr_auc": null
+  },
+  {
+    "detector": "iforest",
+    "family": "anomaly",
+    "found_events": 2,
+    "missed_events": 2,
+    "false_alarms": 3,
+    "precision": 0.4,
+    "recall": 0.5,
+    "f1": 0.4444444444444445,
+    "mean_delay": 0.0,
+    "runtime_s": 0.15883804199984297,
+    "pr_auc": 0.2574534161490683
+  },
+  {
+    "detector": "lof",
+    "family": "anomaly",
+    "found_events": 3,
+    "missed_events": 1,
+    "false_alarms": 70,
+    "precision": 0.0410958904109589,
+    "recall": 0.75,
+    "f1": 0.07792207792207792,
+    "mean_delay": 81.66666666666667,
+    "runtime_s": 0.35753916698740795,
+    "pr_auc": 0.1025430680885972
+  },
+  {
+    "detector": "knn",
+    "family": "anomaly",
+    "found_events": 4,
+    "missed_events": 0,
+    "false_alarms": 26,
+    "precision": 0.13333333333333333,
+    "recall": 1.0,
+    "f1": 0.23529411764705882,
+    "mean_delay": 61.25,
+    "runtime_s": 0.2294452500063926,
+    "pr_auc": 0.23333333333333334
+  },
+  {
+    "detector": "ecod",
+    "family": "anomaly",
+    "found_events": 2,
+    "missed_events": 2,
+    "false_alarms": 5,
+    "precision": 0.2857142857142857,
+    "recall": 0.5,
+    "f1": 0.36363636363636365,
+    "mean_delay": 0.0,
+    "runtime_s": 0.3988746670074761,
+    "pr_auc": 0.4078703703703703
+  },
+  {
+    "detector": "ocsvm",
+    "family": "anomaly",
+    "found_events": 2,
+    "missed_events": 2,
+    "false_alarms": 1,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715,
+    "mean_delay": 0.0,
+    "runtime_s": 17.130642208037898,
+    "pr_auc": 0.5944444444444443
+  }
+]

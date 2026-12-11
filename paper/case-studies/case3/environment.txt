@@ -1,9 +1,9 @@
 Python: 3.11.8
-Executable: /tmp/outlierlab-paper/venv/bin/python
+Executable: /tmp/outlierlab-case1-v110-venv/bin/python
 Platform: macOS-27.2.1-arm64-arm-64bit
 
 Packages:
-outlierlab==1.0.0
+outlierlab==1.1.0
 numpy==2.4.6
 pandas==3.1.2
 matplotlib==3.11.2
