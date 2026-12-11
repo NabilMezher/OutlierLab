@@ -19,7 +19,12 @@ from outlierlab.core.seeding import set_global_seed
 
 
 def build_windows(series: pd.Series, window: int) -> np.ndarray:
-    """Turn a 1-D series into standardised sliding-window feature rows."""
+    """Turn a 1-D series into standardised sliding-window feature rows.
+
+    Row i is the window centred on sample i (window // 2 samples before it),
+    with edge padding, so each window's anomaly score is assigned to its
+    centre sample and the output has one row per sample.
+    """
     if window < 1:
         raise ValueError(f"window must be >= 1, got {window}")
     x = series.to_numpy(dtype=float)

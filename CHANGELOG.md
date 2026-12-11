@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026/12/11
+
+- Standardise every changepoint signal (z-score) before detection. PELT and
+  KernelCPD gain a Penalty mode whose default, auto (BIC), uses 2·log(n);
+  manual mode keeps the slider, and older reports that set only a penalty
+  replay in manual mode. Fixed-count detectors now allow up to 20 changes.
+- Add `sweep_alarms()` to threshold one PyOD run's saved scores at seven
+  contamination levels (0.005–0.10) without refitting.
+- Add the TCPD well-log example (examples/well_log.csv) with ten
+  majority-vote changepoint labels and its MIT licence.
+- Support Python 3.14 and later: install pure-Python ruptures 1.0.6 there,
+  with a KernelCPD fallback that gives the same change points.
+- Test on macOS in CI (pip on Python 3.10–3.14 and conda), alongside Ubuntu
+  and Windows.
 
 - Compute sweep PR-AUC as sampled average precision (recall steps from 0
   times precision). The previous trapezoid over the observed recall range
