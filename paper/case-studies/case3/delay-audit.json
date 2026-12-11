@@ -1,0 +1,121 @@
+{
+  "pelt": [],
+  "binseg": [],
+  "bottomup": [],
+  "window": [],
+  "kernel": [],
+  "iforest": [
+    {
+      "event_index": 1,
+      "reference_row": 3986,
+      "alarm_index": 0,
+      "alarm_start": 3960,
+      "alarm_end": 3998,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 3,
+      "reference_row": 19515,
+      "alarm_index": 2,
+      "alarm_start": 19359,
+      "alarm_end": 19360,
+      "delay_samples": 0
+    }
+  ],
+  "lof": [
+    {
+      "event_index": 1,
+      "reference_row": 3986,
+      "alarm_index": 4,
+      "alarm_start": 3719,
+      "alarm_end": 3732,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 2,
+      "reference_row": 16340,
+      "alarm_index": 47,
+      "alarm_start": 16086,
+      "alarm_end": 16087,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 3,
+      "reference_row": 19515,
+      "alarm_index": 62,
+      "alarm_start": 19760,
+      "alarm_end": 19766,
+      "delay_samples": 245
+    }
+  ],
+  "knn": [
+    {
+      "event_index": 0,
+      "reference_row": 2409,
+      "alarm_index": 3,
+      "alarm_start": 2312,
+      "alarm_end": 2313,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 1,
+      "reference_row": 3986,
+      "alarm_index": 4,
+      "alarm_start": 3724,
+      "alarm_end": 3741,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 2,
+      "reference_row": 16340,
+      "alarm_index": 17,
+      "alarm_start": 16091,
+      "alarm_end": 16095,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 3,
+      "reference_row": 19515,
+      "alarm_index": 26,
+      "alarm_start": 19760,
+      "alarm_end": 19787,
+      "delay_samples": 245
+    }
+  ],
+  "ecod": [
+    {
+      "event_index": 1,
+      "reference_row": 3986,
+      "alarm_index": 0,
+      "alarm_start": 3963,
+      "alarm_end": 3993,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 3,
+      "reference_row": 19515,
+      "alarm_index": 5,
+      "alarm_start": 19459,
+      "alarm_end": 19588,
+      "delay_samples": 0
+    }
+  ],
+  "ocsvm": [
+    {
+      "event_index": 1,
+      "reference_row": 3986,
+      "alarm_index": 0,
+      "alarm_start": 3959,
+      "alarm_end": 4009,
+      "delay_samples": 0
+    },
+    {
+      "event_index": 3,
+      "reference_row": 19515,
+      "alarm_index": 2,
+      "alarm_start": 19394,
+      "alarm_end": 19781,
+      "delay_samples": 0
+    }
+  ]
+}
