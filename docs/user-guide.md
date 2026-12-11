@@ -65,6 +65,20 @@ Choose which detectors to compare and set their parameters.
    the file. The **Run** tab analyzes every sample with the chosen settings.
 4. **Reset to defaults** restores its settings, and **Remove selected** takes it off the list.
 
+**Changepoint settings.** Every changepoint detector first rescales the signal
+to mean 0 and standard deviation 1, so the same settings behave the same on a
+0–1 signal and on a signal in the thousands. PELT and Kernel change detection
+have a **Penalty mode**: *auto (BIC)*, the default, uses a penalty of
+2·log(n) for a signal of n samples; *manual* uses the **Penalty** slider
+instead. Binary segmentation, Bottom-up and Sliding window look for a fixed
+**Number of changes** (up to 20); raise it if your signal has more changes.
+
+**Anomaly settings.** The anomaly detectors score sliding windows of
+**Window size** samples. Each window is centred on a sample, so a window's score
+belongs to the sample in its middle (the signal edges are padded by repeating
+the first and last values). **Expected anomalies** (the contamination) sets the share of samples
+flagged as alarms; Scores also tests seven other shares to draw PR curves.
+
 You can add the same detector twice with different settings to compare them.
 
 ## 4. Run
@@ -140,6 +154,6 @@ To check the result later, open a terminal in that folder and run `python reprod
 
 ## Tips
 
-- If every detector raises too many false alarms, increase the tolerance in Compare or the penalty in Detectors.
+- If every detector raises too many false alarms, increase the tolerance in Compare, or switch PELT or Kernel change detection to manual penalty mode and raise the penalty.
 - Mark only the events you are sure of. An event you forgot to mark makes correct alarms look like false ones.
 - For a real dataset, try `examples/nyc_taxi.csv` (NYC taxi passengers, with the marathon, Thanksgiving, Christmas, New Year and a snowstorm as known events).
