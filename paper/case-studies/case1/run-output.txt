@@ -1,0 +1,143 @@
+pelt done 0.035594s [(30, 30), (105, 105), (150, 150), (255, 255), (300, 300), (315, 315), (380, 380)]
+binseg done 0.005696s [(150, 150), (250, 250), (300, 300), (315, 315)]
+bottomup done 0.004523s [(150, 150), (300, 300), (315, 315), (380, 380)]
+window done 0.002422s [(150, 150), (235, 235), (320, 320), (475, 475)]
+kernel done 0.003989s [(26, 26), (104, 104), (150, 150), (253, 253), (300, 300), (313, 313), (382, 382)]
+iforest done 0.088024s [(300, 310), (312, 312)]
+lof done 0.097946s [(289, 289), (291, 291), (298, 307)]
+knn done 0.001803s [(301, 312)]
+ecod done 0.154014s [(0, 0), (130, 140)]
+ocsvm done 0.011681s [(301, 312)]
+[
+  {
+    "detector": "pelt",
+    "family": "change",
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 6,
+    "precision": 0.14285714285714285,
+    "recall": 0.5,
+    "f1": 0.22222222222222224,
+    "mean_delay": 0.0,
+    "runtime_s": 0.035593791981227696,
+    "pr_auc": null
+  },
+  {
+    "detector": "binseg",
+    "family": "change",
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.005696290987543762,
+    "pr_auc": null
+  },
+  {
+    "detector": "bottomup",
+    "family": "change",
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.004523249983321875,
+    "pr_auc": null
+  },
+  {
+    "detector": "window",
+    "family": "change",
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 3,
+    "precision": 0.25,
+    "recall": 0.5,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.002422249992378056,
+    "pr_auc": null
+  },
+  {
+    "detector": "kernel",
+    "family": "change",
+    "found_events": 1,
+    "missed_events": 1,
+    "false_alarms": 6,
+    "precision": 0.14285714285714285,
+    "recall": 0.5,
+    "f1": 0.22222222222222224,
+    "mean_delay": 0.0,
+    "runtime_s": 0.003988749987911433,
+    "pr_auc": null
+  },
+  {
+    "detector": "iforest",
+    "family": "anomaly",
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 1,
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "f1": 0.4,
+    "mean_delay": 0.0,
+    "runtime_s": 0.08802379202097654,
+    "pr_auc": 0.3333333333333333
+  },
+  {
+    "detector": "lof",
+    "family": "anomaly",
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 2,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333,
+    "mean_delay": 0.0,
+    "runtime_s": 0.09794612502446398,
+    "pr_auc": 0.6428571428571429
+  },
+  {
+    "detector": "knn",
+    "family": "anomaly",
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5,
+    "mean_delay": 1.0,
+    "runtime_s": 0.001802625018171966,
+    "pr_auc": 0.5555555555555556
+  },
+  {
+    "detector": "ecod",
+    "family": "anomaly",
+    "found_events": 0,
+    "missed_events": 3,
+    "false_alarms": 2,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mean_delay": null,
+    "runtime_s": 0.15401350002503023,
+    "pr_auc": 0.06666666666666667
+  },
+  {
+    "detector": "ocsvm",
+    "family": "anomaly",
+    "found_events": 1,
+    "missed_events": 2,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5,
+    "mean_delay": 1.0,
+    "runtime_s": 0.011680584051646292,
+    "pr_auc": 0.5555555555555556
+  }
+]
+Isolation Forest tolerance sensitivity: {"0": {"found_events": 1, "missed_events": 2, "false_alarms": 1, "precision": 0.5, "recall": 0.3333333333333333, "f1": 0.4, "mean_delay": 0.0}, "6": {"found_events": 1, "missed_events": 2, "false_alarms": 1, "precision": 0.5, "recall": 0.3333333333333333, "f1": 0.4, "mean_delay": 0.0}, "12": {"found_events": 1, "missed_events": 2, "false_alarms": 1, "precision": 0.5, "recall": 0.3333333333333333, "f1": 0.4, "mean_delay": 0.0}}
