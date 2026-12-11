@@ -395,7 +395,7 @@ def wait():
         time.sleep(.01)
     raise AssertionError('PR-AUC did not update')
 wait()
-assert tab.tree.set('iforest','pr_auc') == '* 0.417'
+assert tab.tree.set('iforest','pr_auc') == '* 0.667'
 assert tab.tree.set('pelt','pr_auc') == '--'
 tab._sort('pr_auc')
 assert tab.tree.get_children()[0]=='iforest'

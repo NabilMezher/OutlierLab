@@ -34,19 +34,34 @@ def test_curve_uses_event_matching_and_sorts_contamination(anomaly_scores):
 def test_auc_matches_hand_calculation_and_is_order_independent():
     points = [(0.005, 1.0, .25), (.02, .8, .5), (.1, .3, 1.0)]
     for order in permutations(points):
-        assert pr_auc(order) == pytest.approx(.5)  # .25*.9 + .5*.55
+        assert pr_auc(order) == pytest.approx(.6)  # .25*1 + .25*.8 + .5*.3
 
 
 def test_auc_duplicate_recalls_use_max_precision_without_arbitrary_order():
     points = [(.005, .4, .5), (.01, .8, .5), (.1, .2, 1.0)]
     for order in permutations(points):
-        assert pr_auc(order) == pytest.approx(.25)
+        assert pr_auc(order) == pytest.approx(.5)  # .5*.8 + .5*.2
 
 
-@pytest.mark.parametrize('points', [[], [(.01, 1, 1)], [(.01, 1, 1), (.02, 1, 1)]])
-def test_no_recall_span_has_zero_area_without_synthetic_endpoints(points):
-    assert pr_auc(points) == 0.0
-    assert isinstance(pr_auc(points), float)
+def test_empty_sweep_has_zero_area():
+    assert pr_auc([]) == 0.0
+    assert isinstance(pr_auc([]), float)
+
+
+@pytest.mark.parametrize('points', [[(.01, 1, 1)], [(.01, 1, 1), (.02, 1, 1)]])
+def test_perfect_detector_scores_one_even_with_constant_recall(points):
+    assert pr_auc(points) == pytest.approx(1.0)
+
+
+def test_perfect_detector_beats_weak_detector():
+    perfect = [(c, 1.0, 1.0) for c in (.005, .01, .02, .05, .1)]
+    weak = [(.005, .2, .2), (.02, .1, .4), (.1, .05, .6)]
+    assert pr_auc(weak) == pytest.approx(.07)  # .2*.2 + .2*.1 + .2*.05
+    assert pr_auc(perfect) > pr_auc(weak)
+
+
+def test_recall_beyond_measured_range_is_not_extrapolated():
+    assert pr_auc([(.01, 1.0, .5)]) == pytest.approx(.5)
 
 
 @pytest.mark.parametrize('point', [(.0, .5, .5), (1., .5, .5), (.01, -1, .5),
@@ -77,7 +92,7 @@ def test_default_sweep_reuses_raw_scores_without_refitting(anomaly_scores, annot
     summary = pr_summary(anomaly_scores, annotations, 0, n_rows=200)
     assert [p[0] for p in summary.points] == list(outlier.SWEEP_LEVELS)
     assert summary.points[0] == (.005, 1., 1/3)
-    assert summary.auc == pytest.approx(5/12)
+    assert summary.auc == pytest.approx(2/3)  # 1/3*1 + 1/3*.5 + 1/3*.5
     assert not summary.reason
     np.testing.assert_array_equal(anomaly_scores.scores, before)
 
@@ -111,4 +126,4 @@ def test_constant_scores_produce_real_zero_not_missing_metric(annotations):
 def test_custom_levels_can_be_replayed_from_export_metadata(anomaly_scores, annotations):
     summary = pr_summary(anomaly_scores, annotations, 0, levels=[.005, .1])
     assert len(summary.points) == 2
-    assert summary.auc == pytest.approx((1 - 1/3) * (1 + .3) / 2)
+    assert summary.auc == pytest.approx(1/3 * 1 + (1 - 1/3) * .3)

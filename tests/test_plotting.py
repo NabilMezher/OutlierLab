@@ -212,7 +212,7 @@ def test_pr_plot_uses_observed_coordinates_and_reports_area():
     line = next(line for line in axis.lines if line.get_gid() == 'pr-x')
     assert list(line.get_xdata()) == [.25, .5, 1]
     assert list(line.get_ydata()) == [1, .8, .3]
-    assert 'Test detector: 0.500' in line.get_label()
+    assert 'Test detector: 0.600' in line.get_label()  # .25*1 + .25*.8 + .5*.3
     assert 'no extrapolation' in figure.texts[0].get_text()
     figure.clear()
 

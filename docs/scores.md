@@ -42,18 +42,17 @@ Hiding a detector in Compare does not remove its Scores row.
 For completed anomaly detectors, Scores reuses the saved per-sample anomaly
 scores at contamination levels 0.005, 0.01, 0.02, 0.03, 0.05, 0.075 and 0.10.
 It does not fit the model again. Each level uses the same event matching and
-tolerance as the other metrics. The **PR-AUC (sweep)** column integrates only
-the measured recall range; select a row to see that range and why an area
+tolerance as the other metrics. The **PR-AUC (sweep)** column is the sampled
+average precision over these levels; select a row to see that range and why an area
 may be unavailable. Changepoint runs, unfinished runs, missing/invalid score
 arrays and absent anomaly labels show `--`, not a fabricated zero.
 
-The trapezoidal rule sorts by recall and retains maximum precision at tied
-recall values. No endpoints are added and no normalization is applied. A
-constant recall has zero width and therefore zero area, even when every
-measured point has perfect precision/recall. Compare the measured ranges
-and individual points before interpreting a higher area as preferable.
-This finite-sweep area depends on the chosen levels and is not average
-precision, VUS-PR or a complete threshold-free score. See
+The area is sampled average precision: points are sorted by recall (keeping
+the maximum precision at tied recall values) and each recall step from 0 is
+multiplied by its precision. Finding every event with perfect precision
+gives 1.0. Nothing is extrapolated beyond the highest measured recall. The
+value depends on the chosen levels and is not VUS-PR or a complete
+threshold-free score. See
 [the PR metric definitions](metrics.md#precision-recall-curves-and-sampled-area).
 
 Export can save `pr_curves.png` for visual inspection and `report.json`

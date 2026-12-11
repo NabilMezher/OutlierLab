@@ -43,7 +43,7 @@ class Score:
 
 
 PRPoint = tuple[float, float, float]  # contamination, precision, recall
-PR_AUC_RULE = "trapezoid_observed_recall_max_precision_at_ties"
+PR_AUC_RULE = "step_average_precision_from_recall_zero_max_precision_at_ties"
 
 
 @dataclass(frozen=True)
@@ -109,20 +109,22 @@ def _pr_coordinates(points: Sequence[PRPoint]) -> list[tuple[float, float]]:
 
 
 def pr_auc(points: Sequence[PRPoint]) -> float:
-    """Trapezoidal PR area over the observed recall range only.
+    """Sampled event-level average precision (step rule from recall zero).
 
-    Sort by recall, retaining maximum precision at duplicate recall values.
-    Sum (r2-r1)*(p1+p2)/2; do not extrapolate endpoints or normalize by recall
-    span. Fewer than two distinct recall values give zero area, even when
-    all measured points have perfect precision and recall. This sampled
-    event-level area is neither average precision nor VUS-PR, and depends
-    on the chosen sweep levels, labels, and matching tolerance.
+    Sort by recall, retaining maximum precision at duplicate recall values,
+    then sum (r_i - r_{i-1}) * p_i with r_0 = 0, as non-interpolated average
+    precision does. A detector that finds every event with perfect precision
+    at every level scores 1.0; empty input scores 0.0. Recall beyond the
+    highest measured value adds nothing, so the area never extrapolates.
+    This is neither VUS-PR nor a fully threshold-free score: it depends on
+    the chosen sweep levels, labels, and matching tolerance.
     """
     coordinates = _pr_coordinates(points)
-    return float(sum(
-        (r2 - r1) * (p1 + p2) / 2
-        for (r1, p1), (r2, p2) in zip(coordinates, coordinates[1:])
-    ))
+    area, previous_recall = 0.0, 0.0
+    for recall, precision in coordinates:
+        area += (recall - previous_recall) * precision
+        previous_recall = recall
+    return float(area)
 
 
 def pr_summary(

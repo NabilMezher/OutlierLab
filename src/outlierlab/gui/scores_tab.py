@@ -301,7 +301,7 @@ class ScoresTab(ctk.CTkFrame):
             recalls = [point[2] for point in row.pr.points]
             detail += (f" PR-AUC uses {len(recalls)} contamination levels over recall "
                        f"{min(recalls):.3f}–{max(recalls):.3f}, without extrapolation. "
-                       "A constant recall gives zero area, even at perfect precision.")
+                       "Area is sampled average precision: recall steps from 0 times precision.")
         self.detail_label.configure(text=detail)
 
     def destroy(self) -> None:

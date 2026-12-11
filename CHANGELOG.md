@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compute sweep PR-AUC as sampled average precision (recall steps from 0
+  times precision). The previous trapezoid over the observed recall range
+  gave 0 to a detector that found every event at every level.
+
 - Add event precision-recall curves from the seven-level PyOD contamination
   sweep without refitting. Show sampled PR-AUC in Scores, save curves and
   integration settings in reports, verify them during reproduction, and
