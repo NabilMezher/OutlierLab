@@ -1,0 +1,119 @@
+{
+  "scores": {
+    "pelt": {
+      "found_events": 4,
+      "missed_events": 6,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285715,
+      "mean_delay": 1.5
+    },
+    "binseg": {
+      "found_events": 4,
+      "missed_events": 6,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285715,
+      "mean_delay": 0.75
+    },
+    "bottomup": {
+      "found_events": 4,
+      "missed_events": 6,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285715,
+      "mean_delay": 0.75
+    },
+    "window": {
+      "found_events": 3,
+      "missed_events": 7,
+      "false_alarms": 1,
+      "precision": 0.75,
+      "recall": 0.3,
+      "f1": 0.4285714285714285,
+      "mean_delay": 1.0
+    },
+    "kernel": {
+      "found_events": 6,
+      "missed_events": 4,
+      "false_alarms": 0,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.7499999999999999,
+      "mean_delay": 0.6666666666666666
+    },
+    "iforest": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 6,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "lof": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "knn": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "ecod": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    },
+    "ocsvm": {
+      "found_events": 0,
+      "missed_events": 0,
+      "false_alarms": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mean_delay": null
+    }
+  },
+  "skipped": {},
+  "pr_auc": {
+    "pelt": null,
+    "binseg": null,
+    "bottomup": null,
+    "window": null,
+    "kernel": null,
+    "iforest": null,
+    "lof": null,
+    "knn": null,
+    "ecod": null,
+    "ocsvm": null
+  },
+  "pr_curves": {
+    "pelt": null,
+    "binseg": null,
+    "bottomup": null,
+    "window": null,
+    "kernel": null,
+    "iforest": null,
+    "lof": null,
+    "knn": null,
+    "ecod": null,
+    "ocsvm": null
+  }
+}
