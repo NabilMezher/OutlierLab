@@ -211,7 +211,10 @@ def main():
     # Values already contain the analysis signal after preprocessing.
     series = pd.Series(signal["values"], dtype=float, name=settings["value_col"])
     if signal["timestamps"] is not None:
-        index = pd.to_datetime(signal["timestamps"], utc=signal["timezone"] is not None)
+        # Timestamp.isoformat() omits the fractional part on whole seconds.
+        index = pd.to_datetime(
+            signal["timestamps"], format="ISO8601", utc=signal["timezone"] is not None
+        )
         series.index = index.tz_convert(signal["timezone"]) if signal["timezone"] else index
     events = [Event(**event) for event in report["events"]]
     specs = {spec["key"]: spec for spec in report["detectors"]}

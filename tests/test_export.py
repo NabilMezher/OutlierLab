@@ -98,6 +98,22 @@ def test_default_bundle_has_all_files_and_real_environment(session, tmp_path, mo
     assert sys.executable in paths["environment.txt"].read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("start, tz", [
+    ("2026-04-01 00:00:00", None),
+    ("2026-04-01 00:00:00.250", "UTC"),
+])
+def test_reproduction_handles_whole_and_fractional_seconds(session, tmp_path, start, tz):
+    session.data.index = pd.date_range(start, periods=len(session.data), freq="250ms", tz=tz)
+    folder = tmp_path / "subsecond"
+    paths = minimal_export(session, folder)
+    completed = run_script(folder, tmp_path)
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(paths["report.json"].read_text(encoding="utf-8"))
+    reproduced = json.loads((folder / "reproduced_scores.json").read_text(encoding="utf-8"))
+    assert reproduced["scores"] == report["scores"]
+    assert reproduced["skipped"] == {}
+
+
 def test_reproduction_reruns_real_detectors_after_bundle_is_moved(session, tmp_path):
     original = tmp_path / "original export"
     minimal_export(session, original)
